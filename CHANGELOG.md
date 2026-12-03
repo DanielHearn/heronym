@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to Heronym are documented in this file.
+
+## [1.1.0] - 2026-11-04
+
+### Changed
+- Fixed character hook titles.
+- Made the backstory API more reliable when handling high-demand JSON requests.
+- Added more surname options to the name generator.
+
+## [1.0.0] - 2026-11-03
+
+### Added
+- Character hooks, plus browser storage for backstories, hooks, and family trees.
+- The Priest calling and expanded name data.
+- Character hooks that retain their original character context when generating new names.
+
+## Before 1.0.0
+
+### Added
+- Fantasy, medieval, and sci-fi themes, gender options, and searchable selectors.
+- Family trees with editable relationships and PNG export.
+- Lockable name parts, JSON export, and recent-name history.
+- AI-generated backstories with tone controls and rate-limit feedback.
+- Mobile-friendly layouts and the ability to load pinned names.

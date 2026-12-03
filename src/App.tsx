@@ -10,6 +10,7 @@ import Backstory, { type BackstoryTone } from './components/Backstory'
 import CharacterHook, { type CharacterHookData } from './components/CharacterHook'
 import FamilyTree, { type FamilyTreeMember } from './components/FamilyTree'
 import Ledger, { type LedgerItem } from './components/Ledger'
+import UpdateChangelog from './components/UpdateChangelog'
 import { loadCharacterDetails, saveCharacterDetails } from './characterStorage'
 import './App.less'
 
@@ -304,7 +305,8 @@ export default function App() {
       <div className="layout">
         <div className="panel">
           <div className="panel-heading">
-            <h2>Settings</h2>
+            <h2>Settings</h2> 
+        <UpdateChangelog />
             <button
               className="options-toggle"
               type="button"

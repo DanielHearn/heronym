@@ -1,0 +1,107 @@
+import { useEffect, useState } from 'react'
+import './UpdateChangelog.less'
+
+const releases = [
+  {
+    date: 'November 4, 2026',
+    heading: 'Character tools expand',
+    changes: [
+      'Fixed character hook titles.',
+      'Made the backstory API more reliable when handling high-demand JSON requests.',
+      'Added more surname options to the name generator.',
+    ],
+  },
+  {
+    date: 'November 3, 2026',
+    heading: 'Heronym arrives',
+    changes: [
+      'Added character hooks, plus browser saving for backstories, hooks, and family trees.',
+      'Added the Priest calling and expanded name data.',
+      'Kept character hooks tied to their original character context when generating new names.',
+    ],
+  },
+  {
+    date: 'September–October 2026',
+    heading: 'Initial testing',
+    changes: [
+      'Introduced fantasy, medieval, and sci-fi themes, with gender options and searchable selectors.',
+      'Added family trees, editable relationships, and PNG export.',
+      'Added lockable name parts, JSON export, and a recent-name history.',
+      'Added AI-generated backstories with tone controls and clearer rate-limit feedback.',
+      'Improved mobile layouts and made pinned names loadable.',
+    ],
+  },
+]
+
+export default function UpdateChangelog() {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [open])
+
+  return (
+    <>
+      <button
+        type="button"
+        className="changelog-trigger"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        What&apos;s new
+      </button>
+
+      {open && (
+        <div className="changelog-backdrop" role="presentation" onMouseDown={() => setOpen(false)}>
+          <section
+            className="changelog-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="changelog-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="changelog-heading">
+              <div>
+                <h2 id="changelog-title">What&apos;s new</h2>
+              </div>
+              <button
+                type="button"
+                className="changelog-close"
+                aria-label="Close update changelog"
+                onClick={() => setOpen(false)}
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="changelog-list">
+              {releases.map((release) => (
+                <article className="changelog-release" key={release.version}>
+                  <header>
+                    {release.version && (
+                      <span className="changelog-version">v{release.version}</span>
+                    )}
+                    <time>{release.date}</time>
+                  </header>
+                  <h3>{release.heading}</h3>
+                  <ul>
+                    {release.changes.map((change) => (
+                      <li key={change}>{change}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  )
+}

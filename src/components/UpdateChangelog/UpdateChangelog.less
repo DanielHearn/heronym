@@ -1,0 +1,140 @@
+@import '../../styles/variables.less';
+
+.changelog-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #4a3a24;
+  background: transparent;
+  color: @gold-bright;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: @gold-bright;
+  }
+
+  &:focus-visible,
+  .changelog-close:focus-visible {
+    outline: 2px solid rgba(217, 172, 78, 0.35);
+    outline-offset: 2px;
+  }
+}
+
+.changelog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(12, 9, 6, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+.changelog-dialog {
+  width: min(560px, 100%);
+  max-height: min(720px, calc(100vh - 40px));
+  overflow-y: auto;
+  padding: 28px;
+  background: linear-gradient(180deg, #241b12, #1e160f);
+  border: 1px solid #5a4427;
+  color: @text-light;
+  text-align: left;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+.changelog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #4a3a24;
+
+  p {
+    margin: 0 0 4px;
+    color: @text-dim;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0;
+    color: @gold-bright;
+    font-family: 'Cinzel', serif;
+    font-size: 1.45rem;
+  }
+}
+
+.changelog-close {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid #4a3a24;
+  background: transparent;
+  color: @gold-bright;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: @gold-bright;
+  }
+}
+
+.changelog-release {
+  padding: 22px 0 4px;
+
+  & + & {
+    margin-top: 18px;
+    border-top: 1px solid #3a2c1a;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  time {
+    color: @text-dim;
+    font-size: 0.82rem;
+  }
+
+  h3 {
+    margin: 10px 0 8px;
+    color: @gold-bright;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  li {
+    margin: 6px 0;
+    color: @text-muted;
+    line-height: 1.45;
+  }
+}
+
+.changelog-version {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid @gold;
+  color: @gold-bright;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}

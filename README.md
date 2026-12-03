@@ -14,6 +14,11 @@ npm run dev
 This starts a local dev server (usually `http://localhost:5173`) with hot
 reload.
 
+## Changelog
+
+Release history is available in [CHANGELOG.md](CHANGELOG.md). The in-app
+“What’s new” dialog provides the same update overview.
+
 ## Adding a race or class
 
 Add an entry to `RACES` or `CLASSES` in `src/data.js` following the shape of
