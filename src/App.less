@@ -204,6 +204,28 @@
   .ledger {
     margin-top: 0;
   }
+
+  // Name on the first row, race and class on a second row; Load and pin stay on the first.
+  .ledger-list {
+    .lname > div {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .ltag {
+      display: block;
+      font-size: 0.8rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .row-pin {
+      margin-left: 0.5em;
+    }
+  }
 }
 
 @media (max-width: 760px) {

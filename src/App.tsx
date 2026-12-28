@@ -354,7 +354,10 @@ export default function App() {
           title="Recently Generated"
           items={history}
           isPinned={isPinned}
-          onSelect={loadName}
+          onSelect={(item) => {
+            loadName(item)
+            setOpenDrawer(null)
+          }}
           onTogglePin={togglePin}
           emptyText="Names you generate will be recorded here"
         />
