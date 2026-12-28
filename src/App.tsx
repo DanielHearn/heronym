@@ -3,6 +3,7 @@ import { THEMES, THEME_KEYS, type Gender } from './data'
 import { buildName, makeId, type LockedNameParts, type NamePartKey } from './generator'
 import PinIcon from './components/PinIcon'
 import LockIcon from './components/LockIcon'
+import SettingsIcon from './components/SettingsIcon'
 import FieldSelect from './components/FieldSelect'
 import ToggleGroup from './components/ToggleGroup'
 import ComplexityControl from './components/ComplexityControl'
@@ -82,8 +83,20 @@ export default function App() {
   const [reveal, setReveal] = useState(false)
   const [lockedParts, setLockedParts] = useState<LockedNameParts>({})
   const [complexity, setComplexity] = useState(1)
-  const [optionsOpen, setOptionsOpen] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const isMobile = useMemo(() => window.innerWidth <= 760, [])
+
+  // On mobile the settings panel is a drawer; Escape closes it.
+  useEffect(() => {
+    if (!settingsOpen) return
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSettingsOpen(false)
+    }
+
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [settingsOpen])
 
   useEffect(() => {
     try {
@@ -302,22 +315,32 @@ export default function App() {
         </p>
       </div>
 
+      <button
+        type="button"
+        className="settings-toggle"
+        aria-controls="settings-panel"
+        aria-expanded={settingsOpen}
+        aria-label={settingsOpen ? 'Close settings' : 'Open settings'}
+        title={settingsOpen ? 'Close settings' : 'Open settings'}
+        onClick={() => setSettingsOpen((open) => !open)}
+      >
+        <SettingsIcon />
+      </button>
+
+      <div
+        className={`settings-backdrop${settingsOpen ? ' open' : ''}`}
+        aria-hidden="true"
+        onClick={() => setSettingsOpen(false)}
+      />
+
       <div className="layout">
-        <div className="panel">
+        <div id="settings-panel" className={`panel${settingsOpen ? ' open' : ''}`}>
           <div className="panel-heading">
-            <h2>Settings</h2> 
-        <UpdateChangelog />
-            <button
-              className="options-toggle"
-              type="button"
-              aria-expanded={optionsOpen}
-              onClick={() => setOptionsOpen((open) => !open)}
-            >
-              {optionsOpen ? 'Hide options' : 'Show options'}
-            </button>
+            <h2>Settings</h2>
+            <UpdateChangelog />
           </div>
 
-          <div className={`options-content${optionsOpen ? '' : ' collapsed'}`}>
+          <div className="options-content">
             <FieldSelect
               id="theme-select"
               label="Theme"

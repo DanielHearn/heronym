@@ -60,9 +60,30 @@
   flex: 0 0 310px;
 
   @media (max-width: 760px) {
-    flex: 1 1 auto;
-    width: 100%;
-    padding: 22px 18px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(340px, 88vw);
+    margin: 0;
+    padding: 64px 18px 24px;
+    border-top: 0;
+    border-bottom: 0;
+    border-right: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.3s ease,
+      visibility 0.3s ease;
+
+    &.open {
+      transform: none;
+      visibility: visible;
+    }
   }
 
   .panel-heading {
@@ -74,10 +95,6 @@
     h2 {
       margin: 15px 0;
     }
-  }
-
-  .options-toggle {
-    display: none;
   }
 
   h2 {
@@ -103,16 +120,9 @@
   }
 }
 
-.options-content {
-  @media (min-width: 761px) {
-    display: block;
-  }
-
-  @media (max-width: 760px) {
-    &.collapsed {
-      display: none;
-    }
-  }
+.settings-toggle,
+.settings-backdrop {
+  display: none;
 }
 
 @media (max-width: 760px) {
@@ -120,33 +130,53 @@
     .stage {
       order: -1;
     }
-
-    .panel {
-      order: 1;
-    }
   }
 
-  .panel .options-toggle {
+  .settings-toggle {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 40;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 7px 10px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
     border: 1px solid #4a3a24;
-    background: transparent;
+    background: @ink-2;
     color: @gold-bright;
-    font-family: 'EB Garamond', serif;
-    font-size: 0.9rem;
     cursor: pointer;
 
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
     &:hover,
-    &:focus-visible {
+    &[aria-expanded='true'] {
       border-color: @gold-bright;
     }
 
     &:focus-visible {
       outline: 2px solid rgba(217, 172, 78, 0.35);
       outline-offset: 2px;
+    }
+  }
+
+  .settings-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: block;
+    background: rgba(12, 9, 6, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+
+    &.open {
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 }
