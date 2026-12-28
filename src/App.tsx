@@ -4,6 +4,7 @@ import { buildName, makeId, type LockedNameParts, type NamePartKey } from './gen
 import PinIcon from './components/PinIcon'
 import LockIcon from './components/LockIcon'
 import SettingsIcon from './components/SettingsIcon'
+import HistoryIcon from './components/HistoryIcon'
 import FieldSelect from './components/FieldSelect'
 import ToggleGroup from './components/ToggleGroup'
 import ComplexityControl from './components/ComplexityControl'
@@ -83,20 +84,22 @@ export default function App() {
   const [reveal, setReveal] = useState(false)
   const [lockedParts, setLockedParts] = useState<LockedNameParts>({})
   const [complexity, setComplexity] = useState(1)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const isMobile = useMemo(() => window.innerWidth <= 760, [])
+  // Side drawers (settings on mobile, history everywhere). One is open at a time.
+  const [openDrawer, setOpenDrawer] = useState<'settings' | 'history' | null>(null)
+  const settingsOpen = openDrawer === 'settings'
+  const historyOpen = openDrawer === 'history'
 
-  // On mobile the settings panel is a drawer; Escape closes it.
+  // Escape closes whichever drawer is open.
   useEffect(() => {
-    if (!settingsOpen) return
+    if (!openDrawer) return
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setSettingsOpen(false)
+      if (event.key === 'Escape') setOpenDrawer(null)
     }
 
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [settingsOpen])
+  }, [openDrawer])
 
   useEffect(() => {
     try {
@@ -317,21 +320,45 @@ export default function App() {
 
       <button
         type="button"
-        className="settings-toggle"
+        className="drawer-toggle history-toggle"
+        aria-controls="history-panel"
+        aria-expanded={historyOpen}
+        aria-label={historyOpen ? 'Close history' : 'Open history'}
+        title={historyOpen ? 'Close history' : 'Open history'}
+        onClick={() => setOpenDrawer((d) => (d === 'history' ? null : 'history'))}
+      >
+        <HistoryIcon />
+      </button>
+
+      <button
+        type="button"
+        className="drawer-toggle settings-toggle"
         aria-controls="settings-panel"
         aria-expanded={settingsOpen}
         aria-label={settingsOpen ? 'Close settings' : 'Open settings'}
         title={settingsOpen ? 'Close settings' : 'Open settings'}
-        onClick={() => setSettingsOpen((open) => !open)}
+        onClick={() => setOpenDrawer((d) => (d === 'settings' ? null : 'settings'))}
       >
         <SettingsIcon />
       </button>
 
       <div
-        className={`settings-backdrop${settingsOpen ? ' open' : ''}`}
+        className={`drawer-backdrop${openDrawer ? ' open' : ''}`}
         aria-hidden="true"
-        onClick={() => setSettingsOpen(false)}
+        onClick={() => setOpenDrawer(null)}
       />
+
+      <aside id="history-panel" className={`history-drawer${historyOpen ? ' open' : ''}`}>
+        <Ledger
+          className="history-ledger"
+          title="Recently Generated"
+          items={history}
+          isPinned={isPinned}
+          onSelect={loadName}
+          onTogglePin={togglePin}
+          emptyText="Names you generate will be recorded here"
+        />
+      </aside>
 
       <div className="layout">
         <div id="settings-panel" className={`panel${settingsOpen ? ' open' : ''}`}>
@@ -543,16 +570,6 @@ export default function App() {
               />
             </>
           )}
-
-          <Ledger
-            title="Recently Generated"
-            items={history}
-            isPinned={isPinned}
-            onSelect={loadName}
-            onTogglePin={togglePin}
-            emptyText="Names you generate will be recorded here"
-            maxItems={isMobile ? 4 : 6}
-          />
 
           <Ledger
             title="Pinned"
