@@ -155,11 +155,18 @@
   left: 12px;
 }
 
-// Settings is a static column on desktop; its toggle only exists on mobile.
+.pins-toggle {
+  right: 12px;
+}
+
+// Settings is a static column on desktop; its toggle only exists on mobile,
+// stacked directly above the pins toggle.
 .settings-toggle {
+  top: 12px;
   right: 12px;
   display: none;
 }
+
 
 .drawer-backdrop {
   position: fixed;
@@ -176,11 +183,11 @@
   }
 }
 
-.history-drawer {
+// Shared base for the history (left) and pins (right) drawers.
+.side-drawer {
   position: fixed;
   top: 0;
   bottom: 0;
-  left: 0;
   z-index: 30;
   width: min(340px, 88vw);
   overflow-y: auto;
@@ -188,9 +195,6 @@
   padding: 64px 18px 24px;
   background: linear-gradient(180deg, #241b12, #1e160f);
   border: 1px solid #3a2c1a;
-  border-left: 0;
-  box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
-  transform: translateX(-100%);
   visibility: hidden;
   transition:
     transform 0.3s ease,
@@ -228,6 +232,20 @@
   }
 }
 
+.history-drawer {
+  left: 0;
+  border-left: 0;
+  box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
+  transform: translateX(-100%);
+}
+
+.pins-drawer {
+  right: 0;
+  border-right: 0;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+  transform: translateX(100%);
+}
+
 @media (max-width: 760px) {
   .layout {
     .stage {
@@ -237,6 +255,10 @@
 
   .settings-toggle {
     display: inline-flex;
+  }
+
+  .pins-toggle {
+    top: 62px;
   }
 }
 

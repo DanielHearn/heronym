@@ -31,6 +31,13 @@ type NameOptions = {
 
 type NameEntry = LedgerItem
 
+// The side menus; only one can be open at a time.
+enum Menu {
+  Settings = 'settings',
+  History = 'history',
+  Pins = 'pins',
+}
+
 function isNameEntry(value: unknown): value is NameEntry {
   return (
     typeof value === 'object' &&
@@ -85,21 +92,19 @@ export default function App() {
   const [lockedParts, setLockedParts] = useState<LockedNameParts>({})
   const [complexity, setComplexity] = useState(1)
   // Side drawers (settings on mobile, history everywhere). One is open at a time.
-  const [openDrawer, setOpenDrawer] = useState<'settings' | 'history' | null>(null)
-  const settingsOpen = openDrawer === 'settings'
-  const historyOpen = openDrawer === 'history'
+  const [openMenu, setOpenMenu] = useState<Menu | null>(null)
 
   // Escape closes whichever drawer is open.
   useEffect(() => {
-    if (!openDrawer) return
+    if (!openMenu) return
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpenDrawer(null)
+      if (event.key === 'Escape') setOpenMenu(null)
     }
 
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [openDrawer])
+  }, [openMenu])
 
   useEffect(() => {
     try {
@@ -322,10 +327,10 @@ export default function App() {
         type="button"
         className="drawer-toggle history-toggle"
         aria-controls="history-panel"
-        aria-expanded={historyOpen}
-        aria-label={historyOpen ? 'Close history' : 'Open history'}
-        title={historyOpen ? 'Close history' : 'Open history'}
-        onClick={() => setOpenDrawer((d) => (d === 'history' ? null : 'history'))}
+        aria-expanded={openMenu === Menu.History}
+        aria-label={openMenu === Menu.History ? 'Close history' : 'Open history'}
+        title={openMenu === Menu.History ? 'Close history' : 'Open history'}
+        onClick={() => setOpenMenu((m) => (m === Menu.History ? null : Menu.History))}
       >
         <HistoryIcon />
       </button>
@@ -334,21 +339,33 @@ export default function App() {
         type="button"
         className="drawer-toggle settings-toggle"
         aria-controls="settings-panel"
-        aria-expanded={settingsOpen}
-        aria-label={settingsOpen ? 'Close settings' : 'Open settings'}
-        title={settingsOpen ? 'Close settings' : 'Open settings'}
-        onClick={() => setOpenDrawer((d) => (d === 'settings' ? null : 'settings'))}
+        aria-expanded={openMenu === Menu.Settings}
+        aria-label={openMenu === Menu.Settings ? 'Close settings' : 'Open settings'}
+        title={openMenu === Menu.Settings ? 'Close settings' : 'Open settings'}
+        onClick={() => setOpenMenu((m) => (m === Menu.Settings ? null : Menu.Settings))}
       >
         <SettingsIcon />
       </button>
 
+      <button
+        type="button"
+        className="drawer-toggle pins-toggle"
+        aria-controls="pins-panel"
+        aria-expanded={openMenu === Menu.Pins}
+        aria-label={openMenu === Menu.Pins ? 'Close pinned names' : 'Open pinned names'}
+        title={openMenu === Menu.Pins ? 'Close pinned names' : 'Open pinned names'}
+        onClick={() => setOpenMenu((m) => (m === Menu.Pins ? null : Menu.Pins))}
+      >
+        <PinIcon filled={false} />
+      </button>
+
       <div
-        className={`drawer-backdrop${openDrawer ? ' open' : ''}`}
+        className={`drawer-backdrop${openMenu ? ' open' : ''}`}
         aria-hidden="true"
-        onClick={() => setOpenDrawer(null)}
+        onClick={() => setOpenMenu(null)}
       />
 
-      <aside id="history-panel" className={`history-drawer${historyOpen ? ' open' : ''}`}>
+      <aside id="history-panel" className={`side-drawer history-drawer${openMenu === Menu.History ? ' open' : ''}`}>
         <Ledger
           className="history-ledger"
           title="Recently Generated"
@@ -356,18 +373,34 @@ export default function App() {
           isPinned={isPinned}
           onSelect={(item) => {
             loadName(item)
-            setOpenDrawer(null)
+            setOpenMenu(null)
           }}
           onTogglePin={togglePin}
           emptyText="Names you generate will be recorded here"
         />
       </aside>
 
+      <aside id="pins-panel" className={`side-drawer pins-drawer${openMenu === Menu.Pins ? ' open' : ''}`}>
+        <Ledger
+          className="pins-ledger"
+          title="Pinned"
+          items={pinned}
+          isPinned={isPinned}
+          onSelect={(item) => {
+            loadName(item)
+            setOpenMenu(null)
+          }}
+          onUnpin={unpin}
+          emptyText="Pin a name to keep it safe"
+        />
+      </aside>
+
       <div className="layout">
-        <div id="settings-panel" className={`panel${settingsOpen ? ' open' : ''}`}>
+        <div id="settings-panel" className={`panel${openMenu === Menu.Settings ? ' open' : ''}`}>
           <div className="panel-heading">
             <h2>Settings</h2>
-            <UpdateChangelog />
+            {/* Remount on settings open/close so an open changelog closes with the drawer. */}
+            <UpdateChangelog key={openMenu === Menu.Settings ? 'settings-open' : 'settings-closed'} />
           </div>
 
           <div className="options-content">
@@ -574,15 +607,6 @@ export default function App() {
             </>
           )}
 
-          <Ledger
-            title="Pinned"
-            items={pinned}
-            isPinned={isPinned}
-            onSelect={loadName}
-            onUnpin={unpin}
-            emptyText="Pin a name to keep it safe"
-            className="pinned-ledger"
-          />
         </div>
       </div>
     </div>
