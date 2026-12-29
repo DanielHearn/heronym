@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import FieldSelect from '../FieldSelect'
+import SectionArrow from '../SectionArrow'
 import { AI_API_URL } from '../../ai'
 import './Backstory.less'
 
@@ -171,17 +172,18 @@ export default function Backstory({
   }
 
   return (
-    <div className="backstory-panel">
+    <section className="backstory-panel" aria-labelledby="backstory-title">
       <div className="backstory-panel-heading">
-        <h2>Backstory</h2>
+        <h2 id="backstory-title">Backstory</h2>
         <button
           type="button"
           className="backstory-toggle"
+          aria-label={panelOpen ? 'Hide backstory' : 'Show backstory'}
           aria-expanded={panelOpen}
           aria-controls="backstory-content"
           onClick={() => setPanelOpen((open) => !open)}
         >
-          {panelOpen ? 'Hide' : 'Show'}
+          <SectionArrow direction={panelOpen ? 'up' : 'down'} />
         </button>
       </div>
 
@@ -223,6 +225,6 @@ export default function Backstory({
           </button>
         )}
       </div>
-    </div>
+    </section>
   )
 }

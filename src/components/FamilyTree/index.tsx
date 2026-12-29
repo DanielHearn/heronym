@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { buildName, makeId, pick } from '../../generator'
 import type { Gender } from '../../data'
+import SectionArrow from '../SectionArrow'
 import './FamilyTree.less'
 
 export type FamilyTreeMember = {
@@ -634,11 +635,12 @@ export default function FamilyTree({
         <button
           type="button"
           className="family-tree-toggle"
+          aria-label={panelOpen ? 'Hide family tree' : 'Show family tree'}
           aria-expanded={panelOpen}
           aria-controls="family-tree-content"
           onClick={() => setPanelOpen((open) => !open)}
         >
-          {panelOpen ? 'Hide' : 'Show'}
+          <SectionArrow direction={panelOpen ? 'up' : 'down'} />
         </button>
       </div>
 

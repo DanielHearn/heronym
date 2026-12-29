@@ -1,74 +1,19 @@
-@import '../../styles/variables.less';
+@import '../../styles/section.less';
 
 .backstory-panel {
-  margin-top: 24px;
-  width: 100%;
-  padding: 18px 22px;
-  background: linear-gradient(180deg, #241b12, #1e160f);
-  border: 1px solid #3a2c1a;
-  box-sizing: border-box;
+  .section-panel();
 }
 
 .backstory-panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  h2 {
-    font-family: 'Cinzel', serif;
-    font-size: 0.95rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    color: @gold-bright;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    &::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      background: @wax-bright;
-      transform: rotate(45deg);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-  }
+  .section-heading();
 }
 
 .backstory-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 7px 10px;
-  border: 1px solid #4a3a24;
-  background: transparent;
-  color: @gold-bright;
-  font-family: 'EB Garamond', serif;
-  font-size: 0.9rem;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    border-color: @gold-bright;
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba(217, 172, 78, 0.35);
-    outline-offset: 2px;
-  }
+  .section-button-small();
 }
 
 .backstory-content {
-  margin-top: 18px;
-  text-align: left;
-
-  &[hidden] {
-    display: none;
-  }
+  .section-content();
 }
 
 .backstory-tone {
@@ -78,57 +23,23 @@
 }
 
 .backstory-btn {
-  background: transparent;
-  border: 1px solid @gold;
-  color: @gold-bright;
-  font-family: 'Cinzel', serif;
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  padding: 10px 22px;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-
-  &:hover {
-    border-color: @gold-bright;
-    background: rgba(217, 172, 78, 0.08);
-  }
-
-  &:focus-visible {
-    outline: 2px solid @gold-bright;
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 760px) {
-    min-height: 44px;
-    padding: 10px 26px;
-  }
+  .section-button();
 }
 
 .backstory-btn-small {
-  font-size: 0.78rem;
-  padding: 7px 18px;
+  .section-button-small();
   margin-top: 14px;
 }
 
 .backstory-hint {
-  color: @text-muted;
-  font-size: 0.85rem;
-  margin: 10px 0 0;
-  line-height: 1.4;
+  .section-hint();
 }
 
 .backstory-text {
+  .section-body-text();
   max-width: 680px;
-  margin: 0 auto;
-  color: @text-light;
-  font-size: 1.02rem;
-  line-height: 1.6;
-  text-align: left;
 }
 
 .backstory-error {
-  color: @wax-bright;
-  font-size: 0.9rem;
+  .section-error();
 }

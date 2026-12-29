@@ -8,6 +8,9 @@ const releases = [
     changes: [
       'Settings slides in from the side on mobile, and history and pinned names open from side menus on every screen size.',
       'History and pinned entries show race and class on a second line.',
+      'Backstory, character hook, and family tree sections now share the same headings, buttons, and spacing.',
+      'The character hook section can be hidden and shown, like the backstory and family tree.',
+      'The hide and show buttons on character sections are now up and down arrows.',
     ],
   },
   {

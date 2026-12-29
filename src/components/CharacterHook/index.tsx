@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { AI_API_URL } from '../../ai'
 import type { BackstoryTone } from '../Backstory'
+import SectionArrow from '../SectionArrow'
 import './CharacterHook.less'
 
 export type CharacterHookData = {
@@ -51,10 +52,13 @@ export default function CharacterHook({
   initialHook,
   onHookChange,
 }: CharacterHookProps) {
+  const [panelOpen, setPanelOpen] = useState(true)
   const [hook, setHook] = useState<CharacterHookData | null>(initialHook ?? null)
   const [status, setStatus] = useState<Status>('idle')
   const [loadingSection, setLoadingSection] = useState<HookField | null>(null)
   const [error, setError] = useState('')
+  const baseId = useId()
+  const contentId = `${baseId}-content`
 
   useEffect(() => {
     onHookChange(sourceId, hook)
@@ -120,61 +124,77 @@ export default function CharacterHook({
     <section className="character-hook-panel" aria-labelledby="character-hook-title">
       <div className="character-hook-heading">
         <h2 id="character-hook-title">Character Hook</h2>
-        {hook && (
+        <div className="character-hook-heading-actions">
+          {hook && (
+            <button
+              type="button"
+              className="character-hook-button"
+              onClick={() => void generate()}
+              disabled={status === 'loading'}
+            >
+              Regenerate all
+            </button>
+          )}
           <button
             type="button"
-            className="character-hook-button"
-            onClick={() => void generate()}
-            disabled={status === 'loading'}
+            className="character-hook-toggle"
+            aria-label={panelOpen ? 'Hide character hook' : 'Show character hook'}
+            aria-expanded={panelOpen}
+            aria-controls={contentId}
+            onClick={() => setPanelOpen((open) => !open)}
           >
-            Regenerate all
+            <SectionArrow direction={panelOpen ? 'up' : 'down'} />
           </button>
-        )}
+        </div>
       </div>
 
-      {!hook && status !== 'loading' && (
-        <button
-          type="button"
-          className="character-hook-button"
-          onClick={() => void generate()}
-        >
-          {status === 'error' ? 'Try again' : 'Generate character hook'}
-        </button>
-      )}
+      <div id={contentId} className="character-hook-content" hidden={!panelOpen}>
+        {!hook && status !== 'loading' && (
+          <button type="button" className="character-hook-button" onClick={() => void generate()}>
+            {status === 'error' ? 'Try again' : 'Generate character hook'}
+          </button>
+        )}
 
-      {status === 'loading' && (
-        <p className="character-hook-hint">
-          Generating{' '}
-          {loadingSection
-            ? HOOK_FIELDS.find(({ key }) => key === loadingSection)?.label.toLowerCase()
-            : 'character hook'}
-        </p>
-      )}
-      {status === 'error' && <p className="character-hook-error">{error}</p>}
+        {status === 'loading' && (
+          <p className="character-hook-hint">
+            Generating{' '}
+            {loadingSection
+              ? HOOK_FIELDS.find(({ key }) => key === loadingSection)?.label.toLowerCase()
+              : 'character hook'}
+          </p>
+        )}
+        {status === 'error' && <p className="character-hook-error">{error}</p>}
 
-      {hook && (
-        <div className="character-hook-fields">
-          {HOOK_FIELDS.map(({ key, label }) => (
-            <label className="character-hook-field" key={key}>
-              <span>{label}</span>
-              <textarea
-                value={hook[key]}
-                rows={key === 'hook' ? 3 : 2}
-                onChange={(event) => updateField(key, event.target.value)}
-                disabled={status === 'loading'}
-              />
-              <button
-                type="button"
-                className="character-hook-button character-hook-button-small"
-                onClick={() => void generate(key)}
-                disabled={status === 'loading'}
-              >
-                Regenerate {label.toLowerCase()}
-              </button>
-            </label>
-          ))}
-        </div>
-      )}
+        {hook && (
+          <div className="character-hook-fields">
+            {HOOK_FIELDS.map(({ key, label }) => {
+              const fieldId = `${baseId}-${key}`
+              return (
+                <div className="character-hook-field" key={key}>
+                  <div className="character-hook-field-header">
+                    <label htmlFor={fieldId}>{label}</label>
+                    <button
+                      type="button"
+                      className="character-hook-button character-hook-button-small"
+                      onClick={() => void generate(key)}
+                      disabled={status === 'loading'}
+                    >
+                      Regenerate {label.toLowerCase()}
+                    </button>
+                  </div>
+                  <textarea
+                    id={fieldId}
+                    value={hook[key]}
+                    rows={key === 'hook' ? 3 : 2}
+                    onChange={(event) => updateField(key, event.target.value)}
+                    disabled={status === 'loading'}
+                  />
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
     </section>
   )
 }

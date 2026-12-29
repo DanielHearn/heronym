@@ -7,6 +7,9 @@ All notable changes to Heronym are documented in this file.
 ### Changed
 - Settings, history, and pinned names now open from side menus. On mobile, settings slides in from the right; history and pins are available on all screen sizes.
 - History and pinned entries show race and class on a second line so long names no longer push the Load and pin buttons off screen.
+- Backstory, character hook, and family tree sections now share the same headings, buttons, and spacing.
+- The character hook section can be hidden and shown, like the backstory and family tree.
+- The hide and show buttons on character sections are now up and down arrows.
 
 ## [1.1.0] - 2026-11-04
 

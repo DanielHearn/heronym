@@ -1,100 +1,28 @@
-@import '../../styles/variables.less';
+@import '../../styles/section.less';
 
 .family-tree-panel {
-  margin-top: 24px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  padding: 18px 22px;
-  background: linear-gradient(180deg, #241b12, #1e160f);
-  border: 1px solid #3a2c1a;
-  box-sizing: border-box;
+  .section-panel();
 }
 
 .family-tree-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-
-  h2 {
-    font-family: 'Cinzel', serif;
-    font-size: 0.95rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    color: @gold-bright;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    &::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      background: @wax-bright;
-      transform: rotate(45deg);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-  }
-}
-
-.family-tree-toggle,
-.family-tree-button,
-.family-member-expand {
-  border: 1px solid #4a3a24;
-  background: transparent;
-  color: @gold-bright;
-  font-family: 'EB Garamond', serif;
-  cursor: pointer;
-
-  &:hover:not(:disabled),
-  &:focus-visible {
-    border-color: @gold-bright;
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba(217, 172, 78, 0.35);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: wait;
-    opacity: 0.75;
-  }
+  .section-heading();
 }
 
 .family-tree-toggle {
-  min-height: 40px;
-  padding: 7px 10px;
-  font-size: 0.9rem;
+  .section-button-small();
 }
 
 .family-tree-content {
-  width: 100%;
-  min-width: 0;
-  margin-top: 14px;
-
-  &[hidden] {
-    display: none;
-  }
+  .section-content();
 }
 
 .family-tree-hint {
-  color: @text-muted;
-  font-size: 0.88rem;
-  line-height: 1.45;
-  margin: 10px 0;
-  text-align: left;
+  .section-hint();
 }
 
 .family-tree-button {
-  display: block;
-  margin: 14px 0 0;
-  padding: 10px 20px;
-  font-family: 'Cinzel', serif;
-  font-size: 0.85rem;
+  .section-button();
+  margin-top: 14px;
 }
 
 .family-tree-actions {
@@ -104,7 +32,8 @@
     display: flex;
     justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
+    margin-bottom: 14px;
   }
 
   .family-tree-button {
@@ -256,10 +185,17 @@
   white-space: nowrap;
 }
 
+// Compact buttons inside a person card. They stay short so the card keeps its height.
 .family-member-expand {
+  .section-button-small();
+  min-height: 0;
   margin-top: 0;
-  padding: 3px 6px;
+  padding: 3px 7px;
   font-size: 0.72rem;
+
+  @media (max-width: 760px) {
+    min-height: 0;
+  }
 }
 
 .family-member-actions {
