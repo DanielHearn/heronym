@@ -45,6 +45,20 @@
   }
 }
 
+// Square icon-only button used for full screen.
+.family-tree-icon-button {
+  .section-button();
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+  margin-top: 0;
+
+  @media (max-width: 760px) {
+    width: 44px;
+    min-width: 44px;
+  }
+}
+
 .family-tree-scroll {
   width: 100%;
   max-width: 100%;
@@ -206,9 +220,44 @@
   margin-top: 7px;
 }
 
+// Full screen: the panel covers the page and the tree fills the space under the heading.
+.family-tree-panel-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 16px 22px;
+  border: 0;
+  overflow: hidden;
+
+  .family-tree-content:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .family-tree-scroll {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .family-tree-actions {
+    flex-shrink: 0;
+  }
+}
+
 @media (max-width: 520px) {
   .family-tree-panel {
     padding: 16px 12px;
+  }
+
+  .family-tree-panel-fullscreen {
+    padding: 12px;
   }
 
   .family-tree-scroll {

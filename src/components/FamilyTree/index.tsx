@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { buildName, makeId, pick } from '../../generator'
 import type { Gender } from '../../data'
+import FullscreenIcon from '../FullscreenIcon'
 import SectionArrow from '../SectionArrow'
 import './FamilyTree.less'
 
@@ -326,6 +327,7 @@ export default function FamilyTree({
     () => initialMembers.find((member) => member.relationship === 'You')?.id ?? null,
   )
   const [isPanning, setIsPanning] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const treeViewportRef = useRef<HTMLDivElement | null>(null)
   const centerTreeOnNextRender = useRef(initialMembers.length > 0)
   const dragRef = useRef<DragState | null>(null)
@@ -333,6 +335,27 @@ export default function FamilyTree({
   useEffect(() => {
     onMembersChange(sourceId, members)
   }, [members, onMembersChange, sourceId])
+
+  // Full screen covers the page, so lock page scrolling and let Escape exit.
+  useEffect(() => {
+    if (!isFullscreen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsFullscreen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isFullscreen])
+
+  function toggleFullscreen() {
+    // The viewport changes size, so center the tree again.
+    centerTreeOnNextRender.current = true
+    setIsFullscreen((open) => !open)
+  }
 
   const rootName = name.split(', the ')[0].trim()
   const nameParts = rootName.split(/\s+/)
@@ -418,7 +441,7 @@ export default function FamilyTree({
     viewport.scrollLeft = Math.max(0, (viewport.scrollWidth - viewport.clientWidth) / 2)
     viewport.scrollTop = Math.max(0, (viewport.scrollHeight - viewport.clientHeight) / 2)
     centerTreeOnNextRender.current = false
-  }, [members])
+  }, [members, isFullscreen])
 
   function addSibling(selectedMember: FamilyTreeMember) {
     let parentIds = selectedMember.parentIds
@@ -629,19 +652,24 @@ export default function FamilyTree({
   const tree = members.length ? layoutMembers(members) : null
 
   return (
-    <section className="family-tree-panel">
+    <section
+      className={`family-tree-panel${isFullscreen ? ' family-tree-panel-fullscreen' : ''}`}
+      aria-label={isFullscreen ? 'Family tree, full screen' : undefined}
+    >
       <div className="family-tree-heading">
         <h2>Family Tree</h2>
-        <button
-          type="button"
-          className="family-tree-toggle"
-          aria-label={panelOpen ? 'Hide family tree' : 'Show family tree'}
-          aria-expanded={panelOpen}
-          aria-controls="family-tree-content"
-          onClick={() => setPanelOpen((open) => !open)}
-        >
-          <SectionArrow direction={panelOpen ? 'up' : 'down'} />
-        </button>
+        {!isFullscreen && (
+          <button
+            type="button"
+            className="family-tree-toggle"
+            aria-label={panelOpen ? 'Hide family tree' : 'Show family tree'}
+            aria-expanded={panelOpen}
+            aria-controls="family-tree-content"
+            onClick={() => setPanelOpen((open) => !open)}
+          >
+            <SectionArrow direction={panelOpen ? 'up' : 'down'} />
+          </button>
+        )}
       </div>
 
       <div id="family-tree-content" className="family-tree-content" hidden={!panelOpen}>
@@ -741,6 +769,15 @@ export default function FamilyTree({
               <div className="family-tree-action-buttons">
                 <button type="button" className="family-tree-button" onClick={exportPng}>
                   Export PNG
+                </button>
+                <button
+                  type="button"
+                  className="family-tree-icon-button"
+                  aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
+                  title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+                  onClick={toggleFullscreen}
+                >
+                  <FullscreenIcon mode={isFullscreen ? 'exit' : 'enter'} />
                 </button>
                 <button type="button" className="family-tree-button" onClick={generate}>
                   Reset tree

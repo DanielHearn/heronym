@@ -4,6 +4,9 @@ All notable changes to Heronym are documented in this file.
 
 ## [Unreleased] - 2026-12-29
 
+### Added
+- The family tree can be opened full screen, and closes with the Escape key.
+
 ### Changed
 - Settings, history, and pinned names now open from side menus. On mobile, settings slides in from the right; history and pins are available on all screen sizes.
 - History and pinned entries show race and class on a second line so long names no longer push the Load and pin buttons off screen.

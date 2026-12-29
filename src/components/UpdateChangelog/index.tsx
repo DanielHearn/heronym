@@ -11,6 +11,7 @@ const releases = [
       'Backstory, character hook, and family tree sections now share the same headings, buttons, and spacing.',
       'The character hook section can be hidden and shown, like the backstory and family tree.',
       'The hide and show buttons on character sections are now up and down arrows.',
+      'The family tree can be opened full screen, and closes with the Escape key.',
     ],
   },
   {
