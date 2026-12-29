@@ -1,6 +1,12 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { THEMES, THEME_KEYS, type Gender } from './data'
-import { buildName, makeId, type LockedNameParts, type NamePartKey } from './generator'
+import {
+  buildName,
+  makeId,
+  type LockedNameParts,
+  type NameParts,
+  type NamePartKey,
+} from './generator'
 import PinIcon from './components/PinIcon'
 import LockIcon from './components/LockIcon'
 import SettingsIcon from './components/SettingsIcon'
@@ -36,6 +42,32 @@ enum Menu {
   Settings = 'settings',
   History = 'history',
   Pins = 'pins',
+}
+
+// Pins saved before name locking have no `parts`. Rebuild them from the stored
+// name (first, middle, surname order, then the title) so the lock options show.
+// Only the working copy gets these parts; the stored pin is left as it is.
+function partsFromFull(entry: NameEntry): NameParts {
+  const titleSplit = entry.full.match(/^(.*), the (.+)$/)
+  const onlyTitle = !titleSplit && !!entry.callingLabel && entry.full.startsWith('The ')
+  const base = titleSplit ? titleSplit[1] : onlyTitle ? '' : entry.full
+  const title = titleSplit ? titleSplit[2] : onlyTitle ? entry.full.slice(4) : null
+
+  const words = base ? base.split(' ') : []
+  let first: string | null = null
+  let middle: string | null = null
+  let surname: string | null = null
+  if (words.length === 1) {
+    first = words[0]
+  } else if (words.length === 2) {
+    first = words[0]
+    surname = words[1]
+  } else if (words.length > 2) {
+    first = words[0]
+    middle = words.slice(1, -1).join(' ')
+    surname = words[words.length - 1]
+  }
+  return { first, middle, surname, title }
 }
 
 function isNameEntry(value: unknown): value is NameEntry {
@@ -201,17 +233,18 @@ export default function App() {
   }
 
   function loadName(item: LedgerItem) {
-    setCurrent(item)
+    const loaded: NameEntry = { ...item, parts: item.parts ?? partsFromFull(item) }
+    setCurrent(loaded)
     setLockedParts((locked) => {
       const next: LockedNameParts = {}
       const keys: NamePartKey[] = ['first', 'middle', 'surname', 'title']
       keys.forEach((key) => {
-        const part = item.parts?.[key]
+        const part = loaded.parts?.[key]
         if (locked[key] && part) {
           next[key] = {
             value: part,
-            lineageLabel: item.lineageLabel,
-            callingLabel: item.callingLabel,
+            lineageLabel: loaded.lineageLabel,
+            callingLabel: loaded.callingLabel,
           }
         }
       })
