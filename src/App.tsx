@@ -354,7 +354,6 @@ export default function App() {
           backstories, hooks, and family trees. Built by{' '}
           <a href="https://danielhearn.co.uk">Daniel Hearn</a>
         </p>
-        <UpdateChangelog />
       </div>
 
       <button
@@ -499,6 +498,10 @@ export default function App() {
           >
             Export JSON
           </button>
+
+          <div className="settings-footer">
+            <UpdateChangelog />
+          </div>
         </div>
 
         <div className="stage">

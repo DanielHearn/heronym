@@ -13,6 +13,7 @@ const releases = [
       'The hide and show buttons on character sections are now up and down arrows.',
       'The family tree can be opened full screen, and closes with the Escape key.',
       'The family tree panel now has the same padding as the other sections on small screens.',
+      'The What\'s new button moved to the bottom of the settings menu.',
     ],
   },
   {
