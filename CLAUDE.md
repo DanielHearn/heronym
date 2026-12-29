@@ -4,10 +4,9 @@
 
 Log every major change and every bug fix that users can notice. Skip internal-only work such as refactors, renames, tooling, or code cleanup that doesn't change what users see.
 
-Update both of these in the same change:
+Update these in the same change:
 
-1. `CHANGELOG.md`: add the entry under the `## [Unreleased] - <today's date>` heading, in its `### Added`, `### Changed` or `### Fixed` section. Create the heading if it's missing. Move it under a version number only when the user asks for a release.
-2. `src/components/UpdateChangelog/index.tsx`: the `releases` array drives the in-app "What's new" dialog. Put any new release at the top, using `date` (for example `'December 29, 2026'`), a short `heading` (two to four words), and a `changes` list.
+1. `src/components/UpdateChangelog/index.tsx`: the `releases` array drives the in-app "What's new" dialog. Put any new release at the top, using `date` (for example `'December 29, 2026'`), a short `heading` (two to four words), and a `changes` list.
 
 Same-day rule: if an entry for today's date already exists, add new bullets to that entry in both files. Don't create a second entry for the same date. Only start a new entry when the date is different from the newest one.
 
@@ -33,7 +32,7 @@ Bad: "Fixed localStorage write in the pin effect."
 - `src/App.less`: layout and styles for the page, drawers and menu buttons.
 - `src/components/`: one folder per component, each with its own `.less` file where it needs one.
 - `src/data/`: theme name data. Add a race or class by editing the `lineage` or `calling` entries here.
-- `CHANGELOG.md` and `src/components/UpdateChangelog/index.tsx`: see Changelog above.
+- `src/components/UpdateChangelog/index.tsx`: see Changelog above.
 
 ## Checks
 
