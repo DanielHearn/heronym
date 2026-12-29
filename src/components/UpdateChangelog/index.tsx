@@ -14,6 +14,7 @@ const releases = [
       'The family tree can be opened full screen, and closes with the Escape key.',
       'The family tree panel now has the same padding as the other sections on small screens.',
       'The What\'s new button moved to the bottom of the settings menu.',
+      'The Built by credit appears at the bottom of the settings menu on mobile.',
     ],
   },
   {

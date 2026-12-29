@@ -502,6 +502,10 @@ export default function App() {
           <div className="settings-footer">
             <UpdateChangelog />
           </div>
+
+          <p className="settings-credit">
+            Built by <a href="https://danielhearn.co.uk">Daniel Hearn</a>
+          </p>
         </div>
 
         <div className="stage">
