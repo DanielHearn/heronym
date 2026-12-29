@@ -354,6 +354,7 @@ export default function App() {
           backstories, hooks, and family trees. Built by{' '}
           <a href="https://danielhearn.co.uk">Daniel Hearn</a>
         </p>
+        <UpdateChangelog />
       </div>
 
       <button
@@ -432,8 +433,6 @@ export default function App() {
         <div id="settings-panel" className={`panel${openMenu === Menu.Settings ? ' open' : ''}`}>
           <div className="panel-heading">
             <h2>Settings</h2>
-            {/* Remount on settings open/close so an open changelog closes with the drawer. */}
-            <UpdateChangelog key={openMenu === Menu.Settings ? 'settings-open' : 'settings-closed'} />
           </div>
 
           <div className="options-content">
