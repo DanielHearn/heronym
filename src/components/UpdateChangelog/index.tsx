@@ -3,6 +3,14 @@ import './UpdateChangelog.less'
 
 const releases = [
   {
+    date: 'December 29, 2026',
+    heading: 'Side menus',
+    changes: [
+      'Settings slides in from the side on mobile, and history and pinned names open from side menus on every screen size.',
+      'History and pinned entries show race and class on a second line.',
+    ],
+  },
+  {
     date: 'November 4, 2026',
     heading: 'Character tools expand',
     changes: [

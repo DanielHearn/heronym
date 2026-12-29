@@ -2,6 +2,12 @@
 
 All notable changes to Heronym are documented in this file.
 
+## [Unreleased] - 2026-12-29
+
+### Changed
+- Settings, history, and pinned names now open from side menus. On mobile, settings slides in from the right; history and pins are available on all screen sizes.
+- History and pinned entries show race and class on a second line so long names no longer push the Load and pin buttons off screen.
+
 ## [1.1.0] - 2026-11-04
 
 ### Changed
