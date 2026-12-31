@@ -7,6 +7,7 @@ import type { Theme } from './types'
 
 export const scifi: Theme = {
   label: 'Sci-Fi',
+  icon: 'rocket',
   lineageLabel: 'Origin',
   callingLabel: 'Role',
   lineage: {

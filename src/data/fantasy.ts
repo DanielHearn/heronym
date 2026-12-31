@@ -7,6 +7,7 @@ import type { Theme } from './types'
 
 export const fantasy: Theme = {
   label: 'Fantasy',
+  icon: 'wand',
   lineageLabel: 'Race',
   callingLabel: 'Class',
   lineage: {

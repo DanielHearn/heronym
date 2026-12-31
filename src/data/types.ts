@@ -10,6 +10,8 @@
 // Themes can provide shared gendered syllable defaults, with optional
 // lineage-specific overrides. Callings may also supply gendered title banks.
 
+import type { ChoiceIconName } from '../components/ChoiceIcon'
+
 export type Gender = 'any' | 'masculine' | 'feminine' | 'neutral'
 
 export type SyllBank = {
@@ -46,6 +48,8 @@ export type CallingEntry = {
 
 export type Theme = {
   label: string
+  // Icon for the theme button (see ChoiceIcon). Falls back to a plain book.
+  icon?: ChoiceIconName
   // Display label for the lineage dropdown — "Race", "Origin", "Culture",
   // whatever fits the theme.
   lineageLabel: string

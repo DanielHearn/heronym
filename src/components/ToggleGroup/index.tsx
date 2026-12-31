@@ -19,12 +19,17 @@ export default function ToggleGroup({ opts, onToggle, titleEnabled = true }: Tog
   ]
 
   return (
-    <div className="toggles">
+    <div className="toggles" role="group" aria-label="Name parts">
       {items.map(({ key, label }) => (
-        <label className="toggle" key={key}>
-          <input type="checkbox" checked={opts[key]} onChange={() => onToggle(key)} />
-          <span>{label}</span>
-        </label>
+        <button
+          key={key}
+          type="button"
+          className="toggle"
+          aria-pressed={opts[key]}
+          onClick={() => onToggle(key)}
+        >
+          {label}
+        </button>
       ))}
     </div>
   )

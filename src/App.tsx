@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react'
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { THEMES, THEME_KEYS, type Gender } from './data'
 import {
   buildName,
@@ -7,12 +7,15 @@ import {
   type NameParts,
   type NamePartKey,
 } from './generator'
+import { buildPlace } from './placeGenerator'
+import { PLACE_KINDS, describeEntry, isPlaceKind, type PlaceKind } from './entryKinds'
 import PinIcon from './components/PinIcon'
 import LockIcon from './components/LockIcon'
 import SettingsIcon from './components/SettingsIcon'
 import HistoryIcon from './components/HistoryIcon'
 import FitName from './components/FitName'
 import FieldSelect from './components/FieldSelect'
+import IconChoice from './components/IconChoice'
 import ToggleGroup from './components/ToggleGroup'
 import ComplexityControl from './components/ComplexityControl'
 import Backstory, { type BackstoryTone } from './components/Backstory'
@@ -27,7 +30,7 @@ import './App.less'
 // callingLabel), so old stored pins wouldn't match the new type anyway.
 const PIN_STORAGE_KEY = 'heronym:pinned:v2'
 const HISTORY_STORAGE_KEY = 'heronym:history:v1'
-const HISTORY_LIMIT = 8
+const HISTORY_LIMIT = 30
 
 type NameOptions = {
   first: boolean
@@ -37,6 +40,9 @@ type NameOptions = {
 }
 
 type NameEntry = LedgerItem
+
+// The tabs above the name card
+type NameGroup = 'character' | 'place'
 
 // The side menus; only one can be open at a time.
 enum Menu {
@@ -95,9 +101,17 @@ export default function App() {
     surname: true,
     title: false,
   })
+  const [group, setGroup] = useState<NameGroup>('character')
+  const [placeKind, setPlaceKind] = useState<PlaceKind>('town')
+  // Set when loading a saved name switches tabs, so the switch doesn't replace
+  // the loaded name with a newly generated one.
+  const skipNextGenerate = useRef(false)
   const [current, setCurrent] = useState<NameEntry | null>(null)
   const [exportTree, setExportTree] = useState<{ id: string; members: FamilyTreeMember[] } | null>(null)
   const [exportBackstory, setExportBackstory] = useState<{ id: string; text: string } | null>(null)
+  const [exportDescription, setExportDescription] = useState<{ id: string; text: string } | null>(
+    null,
+  )
   const [exportCharacterHook, setExportCharacterHook] = useState<{
     id: string
     hook: CharacterHookData
@@ -168,24 +182,59 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (skipNextGenerate.current) {
+      skipNextGenerate.current = false
+      return
+    }
     generate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, lineage, calling, opts, complexity, gender])
+  }, [theme, lineage, calling, opts, complexity, gender, group, placeKind])
 
-  const anySelected = opts.first || opts.middle || opts.surname || opts.title
+  const isPlaceTab = group === 'place'
+  const canGenerate =
+    isPlaceTab || opts.first || opts.middle || opts.surname || opts.title
+
+  // The card only shows what belongs to the open tab. Clearing it here matters
+  // when nothing can be generated to replace it.
+  function changeGroup(next: NameGroup) {
+    if (next === group) return
+    setGroup(next)
+    setCurrent(null)
+  }
 
   function toggle(key: keyof NameOptions) {
     setOpts((o) => ({ ...o, [key]: !o[key] }))
   }
 
+  function showGenerated(entry: Omit<NameEntry, 'id' | 'themeLabel'>) {
+    const result: NameEntry = { ...entry, id: makeId(), themeLabel: themeData.label }
+    setCurrent(result)
+    setHistory((hist) => [result, ...hist].slice(0, HISTORY_LIMIT))
+    setReveal(false)
+    requestAnimationFrame(() => setReveal(true))
+  }
+
+  function generatePlace() {
+    let place = buildPlace(theme, lineage, placeKind, complexity)
+    // A few retries are enough to avoid showing the same place twice in a row.
+    for (let i = 0; i < 5 && place.full === current?.full; i++) {
+      place = buildPlace(theme, lineage, placeKind, complexity)
+    }
+    showGenerated(place)
+  }
+
   function generate() {
-    if (!anySelected) return
+    if (!canGenerate) return
+    if (isPlaceTab) {
+      generatePlace()
+      return
+    }
     const hasUnlockedPart =
       (opts.first && !lockedParts.first) ||
       (opts.middle && !lockedParts.middle) ||
       (opts.surname && !lockedParts.surname) ||
       (opts.title && !!themeData.calling && !lockedParts.title)
-    if (!hasUnlockedPart && current?.full) return
+    if (!hasUnlockedPart && current?.full && !isPlaceKind(current.kind)) return
 
     let generated = buildName(
       theme,
@@ -196,7 +245,7 @@ export default function App() {
       lockedParts,
       gender,
     )
-    while (generated.full === current?.full) {
+    while (hasUnlockedPart && generated.full === current?.full) {
       generated = buildName(
         theme,
         lineage,
@@ -207,15 +256,7 @@ export default function App() {
         gender,
       )
     }
-    const result: NameEntry = {
-      ...generated,
-      id: makeId(),
-      themeLabel: themeData.label,
-    }
-    setCurrent(result)
-    setHistory((hist) => [result, ...hist].slice(0, HISTORY_LIMIT))
-    setReveal(false)
-    requestAnimationFrame(() => setReveal(true))
+    showGenerated({ ...generated, kind: 'character' })
   }
 
   function isPinned(id: string) {
@@ -234,6 +275,21 @@ export default function App() {
   }
 
   function loadName(item: LedgerItem) {
+    // Show the tab the saved name belongs to
+    const nextGroup: NameGroup = isPlaceKind(item.kind) ? 'place' : 'character'
+    const nextPlaceKind = isPlaceKind(item.kind) ? item.kind : placeKind
+    if (nextGroup !== group || nextPlaceKind !== placeKind) {
+      skipNextGenerate.current = true
+      setGroup(nextGroup)
+      setPlaceKind(nextPlaceKind)
+    }
+    if (nextGroup === 'place') {
+      setCurrent(item)
+      setReveal(false)
+      requestAnimationFrame(() => setReveal(true))
+      return
+    }
+
     const loaded: NameEntry = { ...item, parts: item.parts ?? partsFromFull(item) }
     setCurrent(loaded)
     setLockedParts((locked) => {
@@ -271,6 +327,7 @@ export default function App() {
         : undefined
     const exportData = {
       name: current.full,
+      type: current.kind ?? 'character',
       theme: current.themeLabel ?? themeData.label,
       lineage: current.lineageLabel,
       calling: current.callingLabel,
@@ -278,6 +335,9 @@ export default function App() {
       ...(tree ? { familyTree: tree } : {}),
       ...(exportBackstory?.id === current.id && exportBackstory.text
         ? { backstory: exportBackstory.text }
+        : {}),
+      ...(exportDescription?.id === current.id && exportDescription.text
+        ? { description: exportDescription.text }
         : {}),
       ...(exportCharacterHook?.id === current.id
         ? { characterHook: exportCharacterHook.hook }
@@ -315,6 +375,15 @@ export default function App() {
     },
     [current?.full],
   )
+  const updateExportDescription = useCallback(
+    (id: string, text: string | null) => {
+      setExportDescription(text ? { id, text } : null)
+      if (text && current?.full) {
+        saveCharacterDetails(current.full, { description: text }, current)
+      }
+    },
+    [current],
+  )
   const updateExportCharacterHook = useCallback(
     (id: string, hook: CharacterHookData | null) => {
       setExportCharacterHook(hook ? { id, hook } : null)
@@ -325,9 +394,7 @@ export default function App() {
 
   const kicker = useMemo(() => {
     if (!current) return 'No name yet'
-    return current.callingLabel
-      ? `${current.lineageLabel}, ${current.callingLabel}`
-      : current.lineageLabel
+    return describeEntry(current)
   }, [current])
   const familyThemeKey =
     Object.keys(THEMES).find((key) => THEMES[key].label === current?.themeLabel) ?? theme
@@ -342,8 +409,8 @@ export default function App() {
       ) ?? null
     : null
   const characterDetails = useMemo(
-    () => (current?.full ? loadCharacterDetails(current.full) : {}),
-    [current?.full],
+    () => (current?.full ? loadCharacterDetails(current.full, current) : {}),
+    [current],
   )
 
   return (
@@ -351,8 +418,8 @@ export default function App() {
       <div className="masthead">
         <h1>Heronym</h1>
         <p>
-          Generate fantasy, medieval, and sci-fi character names, then create
-          backstories, hooks, and family trees. Built by{' '}
+          Generate fantasy, medieval, and sci-fi names for characters and places, then
+          bring them to life with backstories, descriptions, and family trees. Built by{' '}
           <a href="https://danielhearn.co.uk">Daniel Hearn</a>
         </p>
       </div>
@@ -436,11 +503,15 @@ export default function App() {
           </div>
 
           <div className="options-content">
-            <FieldSelect
-              id="theme-select"
+            <IconChoice
               label="Theme"
               value={theme}
-              options={THEME_KEYS.map((k) => ({ value: k, label: THEMES[k].label }))}
+              options={THEME_KEYS.map((k) => ({
+                value: k,
+                label: THEMES[k].label,
+                icon: THEMES[k].icon ?? 'book',
+              }))}
+              columns={3}
               onChange={changeTheme}
             />
 
@@ -456,7 +527,7 @@ export default function App() {
               onChange={setLineage}
             />
 
-            {themeData.calling && (
+            {!isPlaceTab && themeData.calling && (
               <FieldSelect
                 id="calling-select"
                 label={themeData.callingLabel ?? 'Calling'}
@@ -470,26 +541,34 @@ export default function App() {
               />
             )}
 
-            <FieldSelect
-              id="gender-select"
-              label="Gender"
-              value={gender}
-              options={[
-                { value: 'any', label: 'Any' },
-                { value: 'masculine', label: 'Masculine' },
-                { value: 'feminine', label: 'Feminine' },
-                { value: 'neutral', label: 'Neutral' },
-              ]}
-              onChange={(value) => setGender(value as Gender)}
-            />
+            {!isPlaceTab && (
+              <>
+                <IconChoice
+                  label="Gender"
+                  value={gender}
+                  options={[
+                    { value: 'any', label: 'Any', icon: 'any' },
+                    { value: 'masculine', label: 'Masculine', icon: 'masculine' },
+                    { value: 'feminine', label: 'Feminine', icon: 'feminine' },
+                    { value: 'neutral', label: 'Neutral', icon: 'neutral' },
+                  ]}
+                  iconOnly
+                  onChange={setGender}
+                />
 
-            <h2 style={{ marginTop: '26px' }}>Name parts</h2>
-            <ToggleGroup opts={opts} onToggle={toggle} titleEnabled={!!themeData.calling} />
+                <h2 style={{ marginTop: '26px' }}>Name parts</h2>
+                <ToggleGroup opts={opts} onToggle={toggle} titleEnabled={!!themeData.calling} />
+              </>
+            )}
 
             <h2 style={{ marginTop: '26px' }}>Complexity</h2>
             <ComplexityControl value={complexity} max={3} onChange={setComplexity} />
 
-            <p className="hint">Higher settings make longer names from more syllables.</p>
+            <p className="hint">
+              {isPlaceTab
+                ? 'Higher settings make longer, more descriptive names.'
+                : 'Higher settings make longer names from more syllables.'}
+            </p>
           </div>
           <button
             type="button"
@@ -510,6 +589,28 @@ export default function App() {
         </div>
 
         <div className="stage">
+          <IconChoice
+            className="kind-tabs"
+            label="What to name"
+            hideLabel
+            value={group}
+            options={[
+              { value: 'character', label: 'Character', icon: 'character' },
+              { value: 'place', label: 'Place', icon: 'place' },
+            ]}
+            onChange={changeGroup}
+          />
+          {isPlaceTab && (
+            <IconChoice
+              className="place-tabs"
+              label="Type of place"
+              hideLabel
+              value={placeKind}
+              options={PLACE_KINDS.map((kind) => ({ ...kind, icon: kind.value }))}
+              onChange={setPlaceKind}
+            />
+          )}
+
           <div className={`scroll${reveal ? ' reveal' : ''}`}>
             {current && current.full && (
               <button
@@ -582,7 +683,7 @@ export default function App() {
               </>
             ) : (
               <div className="placeholder">
-                {anySelected ? 'Press Generate name to start' : 'Choose at least one name part'}
+                {canGenerate ? 'Press Generate name to start' : 'Choose at least one name part'}
               </div>
             )}
           </div>
@@ -591,12 +692,28 @@ export default function App() {
             type="button"
             className="generate-btn"
             onClick={generate}
-            disabled={!anySelected}
+            disabled={!canGenerate}
           >
-            Generate name
+            Generate {isPlaceTab ? placeKind : 'name'}
           </button>
 
-          {current && current.full && (
+          {current && current.full && isPlaceKind(current.kind) && (
+            <Backstory
+              key={`description-${current.id}`}
+              kind={current.kind}
+              name={current.full}
+              lineageLabel={current.lineageLabel}
+              callingLabel={null}
+              themeLabel={current.themeLabel ?? themeData.label}
+              sourceId={current.id}
+              tone={backstoryTone}
+              initialText={characterDetails.description}
+              onToneChange={setBackstoryTone}
+              onTextChange={updateExportDescription}
+            />
+          )}
+
+          {current && current.full && !isPlaceKind(current.kind) && (
             <>
               <Backstory
                 key={`backstory-${current.id}`}

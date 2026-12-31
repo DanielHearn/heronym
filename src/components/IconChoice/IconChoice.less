@@ -1,0 +1,43 @@
+@import '../../styles/choice.less';
+
+.icon-choice {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.icon-choice-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: @text-muted;
+  font-size: 0.95rem;
+
+  span {
+    color: @gold-bright;
+  }
+}
+
+.icon-choice-row {
+  display: grid;
+  gap: 6px;
+}
+
+.icon-choice-button {
+  .choice-button();
+  flex-direction: column;
+}
+
+// Tabs above the name card
+.kind-tabs {
+  margin-bottom: 6px;
+
+  .icon-choice-button {
+    flex-direction: row;
+    min-height: 52px;
+    font-size: 1.1rem;
+  }
+}
+
+.place-tabs {
+  margin-bottom: 6px;
+}
