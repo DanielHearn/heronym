@@ -17,6 +17,8 @@ const releases = [
       'Write an AI description for any place, with the same tones as backstories.',
       'Choose theme and gender with icon buttons, and switch name parts on and off with a tap.',
       'History keeps your last 30 names instead of 8, with an icon showing what each one is.',
+      'Added a Western theme with frontier names for settlers, ranchers, miners, and drifters.',
+      'Added a Pirate theme with seafaring names for captains, navigators, and surgeons.',
     ],
   },
   {
