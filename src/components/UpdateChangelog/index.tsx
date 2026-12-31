@@ -13,6 +13,7 @@ const releases = [
       'The complexity slider is labelled Low, Medium, and High instead of 1, 2, and 3.',
       'Fixed long names pushing the buttons down the page. They now shrink to fit.',
       'Locked name parts always show the race and class they came from.',
+      'Fixed character hooks failing with an invalid response error.',
     ],
   },
   {

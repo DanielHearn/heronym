@@ -150,7 +150,11 @@ router.post('/', async (request, env) => {
     : 'You write short RPG character backstories. Exactly two to three sentences, ' +
       'plain prose, no headers or lists. Stay on topic and never break character or ' +
       'mention that you are an AI.'
-  const outputLimit = isHook ? (section ? 250 : 700) : 6000
+  // A full hook is four short JSON fields. The budget leaves room for the
+  // model's own thinking tokens, which count against this limit, so a
+  // complete object still fits.
+  const isFullHook = isHook && !section
+  const outputLimit = isHook ? (section ? 250 : 2000) : 6000
 
   const geminiRes = await fetch(GEMINI_ENDPOINT, {
     method: 'POST',
@@ -189,7 +193,14 @@ router.post('/', async (request, env) => {
       generationConfig: {
         temperature: 0.9,
         maxOutputTokens: outputLimit,
-        ...(isHook && !section ? { responseMimeType: 'application/json' } : {}),
+        ...(isFullHook
+          ? {
+              responseMimeType: 'application/json',
+              // Simple structured output doesn't need deep reasoning, and less
+              // thinking leaves more of the budget for the JSON itself.
+              thinkingConfig: { thinkingLevel: 'LOW' },
+            }
+          : {}),
       },
     }),
   })
@@ -239,29 +250,45 @@ router.post('/', async (request, env) => {
     .join('')
     .trim()
 
+  const finishReason = data.candidates?.[0]?.finishReason
+
   if (!text) {
+    console.error('Gemini returned no text', { finishReason, isHook, section })
     return json({ error: 'empty response from model' }, 502, corsHeaders(origin))
   }
 
-  if (isHook && !section) {
-    try {
-      const parsed = JSON.parse(text)
-      if (
-        typeof parsed !== 'object' ||
-        parsed === null ||
-        !HOOK_SECTIONS.every(
-          (field) => typeof parsed[field] === 'string' && parsed[field].trim(),
-        )
-      ) {
-        return json({ error: 'invalid character hook response from model' }, 502, corsHeaders(origin))
-      }
-      const hook = Object.fromEntries(
-        HOOK_SECTIONS.map((field) => [field, parsed[field].trim().slice(0, 500)]),
-      )
-      return json({ hook }, 200, corsHeaders(origin))
-    } catch {
+  if (isFullHook) {
+    const invalidHook = (reason) => {
+      // Log why the reply was rejected and what it contained, so truncation
+      // (finishReason MAX_TOKENS) can be told apart from bad output.
+      console.error('Invalid character hook', {
+        reason,
+        finishReason,
+        length: text.length,
+        text: text.slice(0, 500),
+      })
       return json({ error: 'invalid character hook response from model' }, 502, corsHeaders(origin))
     }
+
+    let parsed
+    try {
+      parsed = JSON.parse(text)
+    } catch {
+      return invalidHook('json-parse-failed')
+    }
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      !HOOK_SECTIONS.every(
+        (field) => typeof parsed[field] === 'string' && parsed[field].trim(),
+      )
+    ) {
+      return invalidHook('wrong-shape')
+    }
+    const hook = Object.fromEntries(
+      HOOK_SECTIONS.map((field) => [field, parsed[field].trim().slice(0, 500)]),
+    )
+    return json({ hook }, 200, corsHeaders(origin))
   }
 
   return json({ text }, 200, corsHeaders(origin))
