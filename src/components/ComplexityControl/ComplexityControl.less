@@ -14,8 +14,9 @@
   flex: 1 1 auto;
   appearance: none;
   -webkit-appearance: none;
-  height: 8px;
-  background: linear-gradient(90deg, #4a3a24, @gold);
+  height: 4px;
+  margin: 8px 0;
+  background: #5a4627;
   outline: none;
   cursor: pointer;
   width: 100%;
@@ -26,31 +27,23 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, @wax-bright, @wax 70%, #4e1414 100%);
-    border: 1.5px solid @gold-bright;
+    background: @gold-bright;
+    border: 0;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   }
 
   &::-moz-range-thumb {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, @wax-bright, @wax 70%, #4e1414 100%);
-    border: 1.5px solid @gold-bright;
+    background: @gold-bright;
+    border: 0;
     cursor: pointer;
   }
 
   &:focus-visible {
     box-shadow: 0 0 0 2px rgba(217, 172, 78, 0.35);
   }
-}
-
-.complexity-value {
-  font-family: 'Cinzel', serif;
-  font-size: 0.85rem;
-  color: @gold-bright;
-  white-space: nowrap;
 }
 
 .complexity-ticks {
@@ -60,10 +53,8 @@
   padding: 0 1px;
 
   span {
-    font-size: 0.78rem;
-    color: @text-dim;
-    width: 18px;
-    text-align: center;
+    font-size: 0.95rem;
+    color: @text-muted;
     cursor: pointer;
 
     &.active {

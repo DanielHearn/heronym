@@ -12,7 +12,6 @@ export default function ComplexityControl({ value, max, onChange }: ComplexityCo
   return (
     <div className="field" style={{ marginBottom: '8px' }}>
       <div className="complexity-row">
-        <span className="complexity-value">{COMPLEXITY_LABELS[value - 1]}</span>
         <input
           type="range"
           min={1}
@@ -22,6 +21,7 @@ export default function ComplexityControl({ value, max, onChange }: ComplexityCo
           onChange={(event) => onChange(Number(event.target.value))}
           className="complexity-slider"
           aria-label="Name complexity"
+          aria-valuetext={COMPLEXITY_LABELS[value - 1]}
         />
       </div>
       <div className="complexity-ticks">
@@ -31,7 +31,7 @@ export default function ComplexityControl({ value, max, onChange }: ComplexityCo
             className={index + 1 === value ? 'active' : ''}
             onClick={() => onChange(index + 1)}
           >
-            {index + 1}
+            {label}
           </span>
         ))}
       </div>

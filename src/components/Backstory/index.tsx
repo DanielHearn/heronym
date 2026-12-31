@@ -221,7 +221,7 @@ export default function Backstory({
 
         {(status === 'done' || status === 'error') && (
           <button type="button" className="backstory-btn backstory-btn-small" onClick={generate}>
-            Regenerate Backstory
+            Regenerate backstory
           </button>
         )}
       </div>

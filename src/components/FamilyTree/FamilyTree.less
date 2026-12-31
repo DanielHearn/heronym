@@ -74,8 +74,7 @@
   scrollbar-color: #8f7138 #21180f;
   box-sizing: border-box;
   border: 1px solid #3a2c1a;
-  background:
-    radial-gradient(ellipse at center, rgba(217, 172, 78, 0.06), transparent 70%), #1a140f;
+  background: #17110c;
 
   &.is-panning {
     cursor: grabbing;
@@ -122,11 +121,10 @@
   box-sizing: border-box;
   padding: 10px 12px 8px;
   border: 1px solid #6c542d;
-  background: linear-gradient(180deg, #302419, #241b12);
+  background: #2a1f15;
   color: @text-light;
   text-align: center;
   overflow-wrap: anywhere;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
   cursor: grab;
 
   .family-member-select {
@@ -136,9 +134,9 @@
     border: 0;
     background: transparent;
     color: @parchment;
-    font-family: 'Cinzel', serif;
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
     line-height: 1.2;
     overflow-wrap: anywhere;
     display: -webkit-box;
@@ -177,14 +175,12 @@
 
 .family-member-self {
   border-color: @gold-bright;
-  background: linear-gradient(180deg, #49351a, #302216);
+  background: #3f2e18;
 }
 
 .family-member-selected {
   border-color: @gold-bright;
-  box-shadow:
-    0 0 0 2px rgba(217, 172, 78, 0.25),
-    0 5px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 0 2px rgba(217, 172, 78, 0.25);
 }
 
 .family-member-relationship {
@@ -192,10 +188,9 @@
   overflow: hidden;
   margin-bottom: 3px;
   color: @gold-bright;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.85rem;
+  line-height: 1.2;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -205,7 +200,8 @@
   min-height: 0;
   margin-top: 0;
   padding: 3px 7px;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  line-height: 1.2;
 
   @media (max-width: 760px) {
     min-height: 0;
@@ -230,6 +226,7 @@
   margin: 0;
   padding: 16px 22px;
   border: 0;
+  background: @panel;
   overflow: hidden;
 
   .family-tree-content:not([hidden]) {

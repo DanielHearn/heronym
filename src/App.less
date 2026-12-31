@@ -24,7 +24,7 @@
 
     &:hover,
     &:focus-visible {
-      color: @wax-bright;
+      color: @text-light;
     }
   }
 
@@ -41,7 +41,7 @@
     font-family: 'Cinzel', serif;
     font-weight: 700;
     font-size: clamp(2rem, 4vw, 2.9rem);
-    letter-spacing: 0.04em;
+    line-height: 1.1;
     color: @gold-bright;
     margin: 0 0 8px;
   }
@@ -52,22 +52,23 @@
     margin: 0;
   }
 
-  .changelog-trigger {
-    margin-top: 14px;
-  }
-
   a {
     color: @gold-bright;
     text-decoration: underline;
 
     &:hover,
     &:focus-visible {
-      color: @wax-bright;
+      color: @text-light;
     }
   }
 
+  // Below this width the fixed menu buttons would sit on top of a left-aligned title.
+  @media (min-width: 1180px) {
+    text-align: left;
+  }
+
   @media (max-width: 760px) {
-    margin-bottom: 28px;
+    margin-bottom: 44px;
 
     p {
       display: none;
@@ -77,19 +78,17 @@
 
 .layout {
   display: flex;
-  gap: 28px;
+  gap: 48px;
   align-items: flex-start;
 
   @media (max-width: 760px) {
     flex-direction: column;
+    gap: 28px;
   }
 }
 
 .panel {
-  background: linear-gradient(180deg, #241b12, #1e160f);
-  border: 1px solid #3a2c1a;
-  padding: 26px 24px;
-  flex: 0 0 310px;
+  flex: 0 0 270px;
 
   @media (max-width: 760px) {
     position: fixed;
@@ -100,9 +99,8 @@
     width: min(340px, 88vw);
     margin: 0;
     padding: 64px 18px 24px;
-    border-top: 0;
-    border-bottom: 0;
-    border-right: 0;
+    background: @panel;
+    border-left: 1px solid @rule;
     overflow-y: auto;
     overscroll-behavior: contain;
     box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
@@ -125,30 +123,16 @@
     gap: 16px;
 
     h2 {
-      margin: 15px 0;
+      margin: 0 0 16px;
     }
   }
 
   h2 {
-    font-family: 'Cinzel', serif;
-    font-size: 0.95rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    color: @gold-bright;
-    margin: 0 0 18px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    &::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      background: @wax-bright;
-      transform: rotate(45deg);
-      display: inline-block;
-      flex-shrink: 0;
-    }
+    margin: 0 0 14px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: @text-light;
   }
 }
 
@@ -225,7 +209,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 64px 18px 24px;
-  background: linear-gradient(180deg, #241b12, #1e160f);
+  background: @panel;
   border: 1px solid #3a2c1a;
   visibility: hidden;
   transition:
@@ -295,8 +279,8 @@
 }
 
 .hint {
-  color: @text-dim;
-  font-size: 0.85rem;
+  color: @text-muted;
+  font-size: 0.9rem;
   margin-top: 14px;
   line-height: 1.5;
 }
@@ -318,55 +302,29 @@
   width: 100%;
   background: @parchment;
   color: #2a2014;
-  padding: 52px 44px 44px;
+  padding: 40px 44px 32px;
   min-height: 270px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   text-align: center;
-  clip-path: polygon(0% 2%, 2% 0%, 98% 0%, 100% 2%, 100% 98%, 98% 100%, 2% 100%, 0% 98%);
-  box-shadow:
-    0 18px 50px rgba(0, 0, 0, 0.45),
-    inset 0 0 60px rgba(120, 90, 40, 0.15);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 10px;
-    border: 1px solid rgba(120, 90, 40, 0.35);
-    pointer-events: none;
-  }
 
   .kicker {
-    font-size: 1rem;
-    letter-spacing: 0.03em;
+    font-size: 1.1rem;
     color: #6b5a35;
     margin-bottom: 10px;
     min-height: 1.2em;
   }
 
-  .name {
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    font-size: clamp(1.5rem, 3.4vw, 2.5rem);
-    line-height: 1.25;
-    color: #3a2c14;
-    margin-top: 0.33em;
-  }
-
   .placeholder {
-    color: #8a7850;
+    color: #6b5a35;
     font-size: 1.15rem;
   }
 
   @media (max-width: 760px) {
     min-height: 230px;
     padding: 46px 28px 38px;
-
-    .name {
-      overflow-wrap: anywhere;
-    }
   }
 }
 
@@ -375,7 +333,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 14px;
   max-width: 100%;
   z-index: 1;
 }
@@ -395,7 +353,7 @@
   min-height: 34px;
   padding: 5px 9px;
   border: 1px solid rgba(107, 90, 53, 0.5);
-  background: rgba(255, 255, 255, 0.28);
+  background: transparent;
   color: #6b5a35;
   font: inherit;
   font-size: 0.82rem;
@@ -430,38 +388,25 @@
   }
 }
 
-.seal-wrap {
-  margin-top: -26px;
-  z-index: 2;
-}
-
-.seal {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, @wax-bright, @wax 70%, #4e1414 100%);
-  border: 2px solid @gold-bright;
+.generate-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 20px;
+  border: 0;
+  background: @wax;
   color: @parchment;
-  font-family: 'Cinzel', serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: background 0.15s ease;
 
-  &:hover {
-    box-shadow:
-      0 12px 26px rgba(0, 0, 0, 0.55),
-      0 0 18px rgba(217, 172, 78, 0.35);
+  &:hover:not(:disabled) {
+    background: @wax-bright;
   }
 
-  &:active {
-    transform: translateY(0px) scale(0.97);
+  &:active:not(:disabled) {
+    background: #651b1b;
   }
 
   &:focus-visible {
@@ -469,56 +414,40 @@
     outline-offset: 3px;
   }
 
-  @media (max-width: 760px) {
-    width: 82px;
-    height: 82px;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
 .pin-btn {
   position: absolute;
-  top: 22px;
-  right: 22px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid @gold-bright;
-  background: @wax;
-  color: @parchment;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6b5a35;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
+  transition: color 0.15s ease;
 
   svg {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
   }
 
-  &:hover {
-    background: @wax-bright;
-  }
-
+  &:hover,
   &.pinned {
-    background: @gold-bright;
-    border-color: @wax;
-    color: @ink;
+    color: #3a2c14;
   }
 
   &:focus-visible {
-    outline: 2px solid @gold-bright;
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 760px) {
-    min-width: 36px;
-    min-height: 36px;
-    margin-top: -5px;
+    outline: 2px solid @wax;
+    outline-offset: -4px;
   }
 }

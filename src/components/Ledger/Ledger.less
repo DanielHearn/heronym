@@ -5,11 +5,9 @@
   width: 100%;
 
   h3 {
-    font-family: 'Cinzel', serif;
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    color: @text-muted;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: @text-light;
     margin: 0 0 10px;
     text-align: left;
   }
@@ -70,7 +68,6 @@
     flex-shrink: 0;
     color: @gold-bright;
     font-size: 0.82rem;
-    letter-spacing: 0.02em;
 
     svg {
       width: 16px;
@@ -119,34 +116,23 @@
   height: 32px;
   padding: 0;
   margin-left: 2em;
-  border: 1.5px solid @gold-bright;
-  border-radius: 50%;
-  background: @wax;
-  color: @parchment;
+  border: 0;
+  background: transparent;
+  color: @text-muted;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
+  transition: color 0.15s ease;
 
   svg {
     width: 18px;
     height: 18px;
   }
 
-  &:hover {
-    background: @wax-bright;
-    transform: translateY(-1px);
-  }
-
+  &:hover,
   &.pinned {
-    background: @gold-bright;
-    border-color: @wax;
-    color: @ink;
+    color: @gold-bright;
   }
 
   &:focus-visible {

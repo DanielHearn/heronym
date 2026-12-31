@@ -123,7 +123,7 @@ export default function CharacterHook({
   return (
     <section className="character-hook-panel" aria-labelledby="character-hook-title">
       <div className="character-hook-heading">
-        <h2 id="character-hook-title">Character Hook</h2>
+        <h2 id="character-hook-title">Character hook</h2>
         <div className="character-hook-heading-actions">
           {hook && (
             <button

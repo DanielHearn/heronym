@@ -121,7 +121,7 @@ export default function FieldSelect({
                 }
               }}
             >
-              <span aria-hidden="true">▾</span>
+              <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
             </button>
           </div>
           {isOpen && (

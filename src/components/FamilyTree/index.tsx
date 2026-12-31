@@ -422,7 +422,7 @@ export default function FamilyTree({
       id: makeId(),
       name,
       relationship: 'You',
-      details: `${who} · ${themeLabel} setting`,
+      details: `${who}, ${themeLabel} setting`,
       generation: 0,
       parentIds: [parentOne.id, parentTwo.id],
       surname: familyName,
@@ -519,7 +519,7 @@ export default function FamilyTree({
       .map((member) => {
         const x = member.x - CARD_WIDTH / 2
         const self = member.relationship === 'You'
-        const relationship = escapeSvgText(member.relationship.toUpperCase())
+        const relationship = escapeSvgText(member.relationship)
         const nameLines = wrapSvgText(member.name, 23, 2)
         const detailLines = wrapSvgText(member.details, 28, 2)
         return `
@@ -527,7 +527,7 @@ export default function FamilyTree({
             <rect x="${x}" y="${member.y}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" rx="2"
               fill="${self ? 'url(#self-card)' : 'url(#member-card)'}" stroke="${self ? '#d9ac4e' : '#6c542d'}" />
             <text x="${member.x}" y="${member.y + 27}" text-anchor="middle" fill="#d9ac4e"
-              font-family="Georgia, serif" font-size="12" letter-spacing="0.5">${relationship}</text>
+              font-family="Georgia, serif" font-size="13">${relationship}</text>
             ${nameLines
               .map(
                 (line, index) => `
@@ -657,7 +657,7 @@ export default function FamilyTree({
       aria-label={isFullscreen ? 'Family tree, full screen' : undefined}
     >
       <div className="family-tree-heading">
-        <h2>Family Tree</h2>
+        <h2>Family tree</h2>
         {!isFullscreen && (
           <button
             type="button"

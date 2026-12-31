@@ -11,6 +11,7 @@ import PinIcon from './components/PinIcon'
 import LockIcon from './components/LockIcon'
 import SettingsIcon from './components/SettingsIcon'
 import HistoryIcon from './components/HistoryIcon'
+import FitName from './components/FitName'
 import FieldSelect from './components/FieldSelect'
 import ToggleGroup from './components/ToggleGroup'
 import ComplexityControl from './components/ComplexityControl'
@@ -323,9 +324,9 @@ export default function App() {
   )
 
   const kicker = useMemo(() => {
-    if (!current) return 'a name awaits the forge'
+    if (!current) return 'No name yet'
     return current.callingLabel
-      ? `${current.lineageLabel} \u00B7 ${current.callingLabel}`
+      ? `${current.lineageLabel}, ${current.callingLabel}`
       : current.lineageLabel
   }, [current])
   const familyThemeKey =
@@ -401,7 +402,7 @@ export default function App() {
       <aside id="history-panel" className={`side-drawer history-drawer${openMenu === Menu.History ? ' open' : ''}`}>
         <Ledger
           className="history-ledger"
-          title="Recently Generated"
+          title="Recently generated"
           items={history}
           isPinned={isPinned}
           onSelect={(item) => {
@@ -482,13 +483,13 @@ export default function App() {
               onChange={(value) => setGender(value as Gender)}
             />
 
-            <h2 style={{ marginTop: '26px' }}>Name Parts</h2>
+            <h2 style={{ marginTop: '26px' }}>Name parts</h2>
             <ToggleGroup opts={opts} onToggle={toggle} titleEnabled={!!themeData.calling} />
 
             <h2 style={{ marginTop: '26px' }}>Complexity</h2>
             <ComplexityControl value={complexity} max={3} onChange={setComplexity} />
 
-            <p className="hint">Controls how many syllables and fragments are fused together</p>
+            <p className="hint">Higher settings make longer names from more syllables.</p>
           </div>
           <button
             type="button"
@@ -523,7 +524,7 @@ export default function App() {
             <div className="kicker">{kicker}</div>
             {current && current.full ? (
               <>
-                <div className="name">{current.full}</div>
+                <FitName name={current.full} />
                 {current.parts && (
                   <>
                     <div className="name-part-locks" aria-label="Lock name parts">
@@ -539,12 +540,8 @@ export default function App() {
                         if (!value) return null
                         const isLocked = lockedParts[key] !== undefined
                         const lockedSource = lockedParts[key]
-                        const isDifferentSource =
-                          lockedSource &&
-                          (lockedSource.lineageLabel !== current.lineageLabel ||
-                            lockedSource.callingLabel !== current.callingLabel)
                         const sourceLabel = lockedSource
-                          ? `${lockedSource.lineageLabel}${lockedSource.callingLabel ? ` · ${lockedSource.callingLabel}` : ''}`
+                          ? `${lockedSource.lineageLabel}${lockedSource.callingLabel ? `, ${lockedSource.callingLabel}` : ''}`
                           : ''
                         return (
                           <button
@@ -552,8 +549,8 @@ export default function App() {
                             type="button"
                             className={`name-part-lock${isLocked ? ' locked' : ''}`}
                             aria-pressed={isLocked}
-                            aria-label={`${isLocked ? 'Unlock' : 'Lock'} ${label.toLowerCase()} (${value})${isDifferentSource ? ` from ${sourceLabel}` : ''}`}
-                            title={`${isLocked ? 'Unlock' : 'Lock'} ${label.toLowerCase()}${isDifferentSource ? ` from ${sourceLabel}` : ''}`}
+                            aria-label={`${isLocked ? 'Unlock' : 'Lock'} ${label.toLowerCase()} (${value})${lockedSource ? ` from ${sourceLabel}` : ''}`}
+                            title={`${isLocked ? 'Unlock' : 'Lock'} ${label.toLowerCase()}${lockedSource ? ` from ${sourceLabel}` : ''}`}
                             onClick={() =>
                               setLockedParts((locked) => {
                                 if (locked[key] !== undefined) {
@@ -574,7 +571,7 @@ export default function App() {
                           >
                             <span>{label}</span>
                             <LockIcon locked={isLocked} />
-                            {isDifferentSource && <small className="name-part-source">From {sourceLabel}</small>}
+                            {lockedSource && <small className="name-part-source">From {sourceLabel}</small>}
                           </button>
                         )
                       })}
@@ -585,22 +582,19 @@ export default function App() {
               </>
             ) : (
               <div className="placeholder">
-                {anySelected ? 'Strike the seal to forge a name' : 'Choose at least one name part'}
+                {anySelected ? 'Press Generate name to start' : 'Choose at least one name part'}
               </div>
             )}
           </div>
 
-          <div className="seal-wrap">
-            <button
-              className="seal"
-              onClick={generate}
-              disabled={!anySelected}
-              style={!anySelected ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
-              aria-label="Generate name"
-            >
-              Generate
-            </button>
-          </div>
+          <button
+            type="button"
+            className="generate-btn"
+            onClick={generate}
+            disabled={!anySelected}
+          >
+            Generate name
+          </button>
 
           {current && current.full && (
             <>

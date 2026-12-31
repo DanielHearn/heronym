@@ -58,7 +58,7 @@ export default function Ledger({
                     <span className="lname-text">{item.full || '(empty)'}</span>
                     <span className="ltag">
                       {item.callingLabel
-                        ? `${item.lineageLabel} · ${item.callingLabel}`
+                        ? `${item.lineageLabel}, ${item.callingLabel}`
                         : item.lineageLabel}
                     </span>
                   </div>

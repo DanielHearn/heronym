@@ -3,6 +3,19 @@ import './UpdateChangelog.less'
 
 const releases = [
   {
+    date: 'December 31, 2026',
+    heading: 'Cleaner look',
+    changes: [
+      'Removed the red markers beside headings, and simplified the pin buttons, checkboxes, and complexity slider.',
+      'The round Generate seal is now a full-width Generate name button under the name.',
+      'Headings and buttons use a plainer, easier-to-read typeface, and generated names are larger.',
+      'Settings and character sections sit directly on the page instead of in separate boxes.',
+      'The complexity slider is labelled Low, Medium, and High instead of 1, 2, and 3.',
+      'Fixed long names pushing the buttons down the page. They now shrink to fit.',
+      'Locked name parts always show the race and class they came from.',
+    ],
+  },
+  {
     date: 'December 29, 2026',
     heading: 'Side menus',
     changes: [

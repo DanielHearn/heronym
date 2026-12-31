@@ -13,7 +13,6 @@
   gap: 10px;
   cursor: pointer;
   padding: 8px 8px 8px 0;
-  border: 1px solid transparent;
 
   @media (max-width: 760px) {
     min-height: 44px;
@@ -21,8 +20,8 @@
     padding-bottom: 10px;
   }
 
-  &:hover {
-    border-color: #4a3a24;
+  &:hover input {
+    border-color: @gold-bright;
   }
 
   input {
@@ -38,7 +37,7 @@
     flex-shrink: 0;
 
     &:checked {
-      background: @wax;
+      background: @gold-bright;
       border-color: @gold-bright;
 
       &::after {
@@ -48,7 +47,7 @@
         top: 1px;
         width: 4px;
         height: 8px;
-        border: solid @parchment;
+        border: solid @ink;
         border-width: 0 2px 2px 0;
         transform: rotate(40deg);
       }
