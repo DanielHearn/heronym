@@ -194,6 +194,14 @@ export default function App() {
   const canGenerate =
     isPlaceTab || opts.first || opts.middle || opts.surname || opts.title
 
+  // The card only shows what belongs to the open tab. Clearing it here matters
+  // when nothing can be generated to replace it.
+  function changeGroup(next: NameGroup) {
+    if (next === group) return
+    setGroup(next)
+    setCurrent(null)
+  }
+
   function toggle(key: keyof NameOptions) {
     setOpts((o) => ({ ...o, [key]: !o[key] }))
   }
@@ -371,10 +379,10 @@ export default function App() {
     (id: string, text: string | null) => {
       setExportDescription(text ? { id, text } : null)
       if (text && current?.full) {
-        saveCharacterDetails(current.full, { description: text }, current.kind)
+        saveCharacterDetails(current.full, { description: text }, current)
       }
     },
-    [current?.full, current?.kind],
+    [current],
   )
   const updateExportCharacterHook = useCallback(
     (id: string, hook: CharacterHookData | null) => {
@@ -401,8 +409,8 @@ export default function App() {
       ) ?? null
     : null
   const characterDetails = useMemo(
-    () => (current?.full ? loadCharacterDetails(current.full, current.kind) : {}),
-    [current?.full, current?.kind],
+    () => (current?.full ? loadCharacterDetails(current.full, current) : {}),
+    [current],
   )
 
   return (
@@ -590,7 +598,7 @@ export default function App() {
               { value: 'character', label: 'Character', icon: 'character' },
               { value: 'place', label: 'Place', icon: 'place' },
             ]}
-            onChange={setGroup}
+            onChange={changeGroup}
           />
           {isPlaceTab && (
             <IconChoice

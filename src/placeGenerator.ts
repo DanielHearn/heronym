@@ -21,12 +21,25 @@ export function joinPlace(root: string, ending: string): string {
   return (collapses ? root.slice(0, -1) : root) + ending
 }
 
-// Avoids echoes such as "Thornmere by the Mere" or "Port Ashport".
-function pickUnused(words: string[], name: string): string {
-  const unused = words.filter(
-    (word) => !name.toLowerCase().includes(word.split(' ').slice(-1)[0].toLowerCase()),
+// Words that can appear twice in a name without sounding like an echo
+const JOINING_WORDS = ['#', 'the', 'of', 'by', 'on', 'at', 'under', 'beneath', 'beyond']
+
+function words(phrase: string): string[] {
+  return phrase
+    .toLowerCase()
+    .split(' ')
+    .filter((word) => !JOINING_WORDS.includes(word))
+}
+
+// Avoids echoes such as "Thornmere by the Mere", "Port Ashport" or "Moon Moonwell".
+function pickUnused(phrases: string[], name: string): string {
+  const taken = words(name)
+  const unused = phrases.filter((phrase) =>
+    words(phrase).every((word) =>
+      taken.every((other) => !other.includes(word) && !word.includes(other)),
+    ),
   )
-  return pick(unused.length ? unused : words)
+  return pick(unused.length ? unused : phrases)
 }
 
 function compound(roots: string[], ends: string[]): string {
@@ -44,15 +57,18 @@ function settlement(ends: string[], bank: PlaceBank, style: PlaceStyle, complexi
 }
 
 function building(bank: PlaceBank, style: PlaceStyle, complexity: number): string {
-  const adjective: string = pick(style.signAdjectives)
-  const sign: string = pick(bank.signs)
-  const hall: string = pick(bank.halls)
   if (complexity <= 1) {
-    return Math.random() < 0.5 ? `The ${adjective} ${sign}` : `${pick(bank.roots)} ${hall}`
+    if (Math.random() < 0.5) {
+      const adjective: string = pick(style.signAdjectives)
+      return `The ${adjective} ${pickUnused(bank.signs, adjective)}`
+    }
+    const root: string = pick(bank.roots)
+    return `${root} ${pickUnused(bank.halls, root)}`
   }
   const place = compound(bank.roots, bank.town)
-  if (complexity === 2) return `${place} ${hall}`
-  return `The ${adjective} ${sign} of ${place}`
+  if (complexity === 2) return `${place} ${pickUnused(bank.halls, place)}`
+  const adjective = pickUnused(style.signAdjectives, place)
+  return `The ${adjective} ${pickUnused(bank.signs, `${adjective} ${place}`)} of ${place}`
 }
 
 function country(bank: PlaceBank, style: PlaceStyle, complexity: number): string {
@@ -62,7 +78,7 @@ function country(bank: PlaceBank, style: PlaceStyle, complexity: number): string
   // A culture with only two-word country names lends its bare root instead.
   const single = bank.country.filter((end) => !end.startsWith(' '))
   const base: string = single.length ? compound(bank.roots, single) : pick(bank.roots)
-  const realm = pick(style.realms).replace('#', base)
+  const realm = pickUnused(style.realms, base).replace('#', base)
   return complexity === 2 ? realm : `${realm} and ${compound(bank.roots, bank.city)}`
 }
 
