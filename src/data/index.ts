@@ -2,6 +2,8 @@ import type { Theme } from './types'
 import { fantasy } from './fantasy'
 import { scifi } from './scifi'
 import { medieval } from './medieval'
+import { western } from './western'
+import { pirate } from './pirate'
 
 export * from './types'
 
@@ -11,6 +13,8 @@ export const THEMES: Record<string, Theme> = {
   fantasy,
   scifi,
   medieval,
+  western,
+  pirate,
 }
 
 export const THEME_KEYS = Object.keys(THEMES)
