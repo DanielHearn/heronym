@@ -224,8 +224,8 @@ export default function Backstory({
 
         {retryAt !== null && retrySeconds > 0 && (
           <p className="backstory-error">
-            You can generate up to {BACKSTORY_REQUEST_LIMIT} {isPlace ? 'descriptions' : 'backstories'}{' '}
-            per minute. Try again in{' '}
+            You can generate up to {BACKSTORY_REQUEST_LIMIT} backstories and
+            descriptions per minute. Try again in{' '}
             {retrySeconds} {retrySeconds === 1 ? 'second' : 'seconds'}.
           </p>
         )}

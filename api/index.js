@@ -199,7 +199,7 @@ router.post('/', async (request, env) => {
                   : `Create a character hook, motivation, flaw, and secret for "${name}", a ${who} in a ${themeLabel.toLowerCase()} setting.` +
                     (tone ? ` The tone should be ${tone}.` : '')
                 : described
-                  ? `Describe "${name}", a ${described.noun} of ${lineageLabel} culture in a ${themeLabel.toLowerCase()} setting. Touch on ${described.focus}.` +
+                  ? `Describe "${name}", ${/^[aeiou]/.test(described.noun) ? 'an' : 'a'} ${described.noun} of ${lineageLabel} culture in a ${themeLabel.toLowerCase()} setting. Touch on ${described.focus}.` +
                     (tone ? ` The tone should be ${tone}.` : '')
                 : `Write a backstory for "${name}", a ${who} in a ${themeLabel.toLowerCase()} setting.` +
                   (tone ? ` The tone should be ${tone}.` : ''),

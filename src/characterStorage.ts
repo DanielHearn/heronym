@@ -80,28 +80,32 @@ function readStore(): CharacterDetailsStore | null {
   }
 }
 
+// What tells apart two places that share a name
+type Origin = { kind?: EntryKind; themeLabel?: string; lineageLabel?: string }
+
 // Places get their own key so a town can't pick up the backstory of a character
-// with the same name. Characters keep the plain name, as already saved.
-function detailsKey(name: string, kind: EntryKind = 'character'): string {
-  return isPlaceKind(kind) ? `${kind}:${name}` : name
+// with the same name, or the description of a same-named town from another
+// theme or culture. Characters keep the plain name, as already saved.
+function detailsKey(name: string, { kind, themeLabel, lineageLabel }: Origin = {}): string {
+  return isPlaceKind(kind) ? [kind, themeLabel, lineageLabel, name].join(':') : name
 }
 
-export function loadCharacterDetails(name: string, kind?: EntryKind): CharacterDetails {
+export function loadCharacterDetails(name: string, origin?: Origin): CharacterDetails {
   if (!name) return {}
-  return readStore()?.characters[detailsKey(name, kind)] ?? {}
+  return readStore()?.characters[detailsKey(name, origin)] ?? {}
 }
 
 export function saveCharacterDetails(
   name: string,
   updates: CharacterDetails,
-  kind?: EntryKind,
+  origin?: Origin,
 ): void {
   if (!name || !Object.values(updates).some((value) => value !== undefined)) return
 
   const store = readStore()
   if (!store) return
 
-  const key = detailsKey(name, kind)
+  const key = detailsKey(name, origin)
   const details = { ...store.characters[key] }
   if (updates.backstory !== undefined) details.backstory = updates.backstory
   if (updates.characterHook !== undefined) details.characterHook = updates.characterHook
