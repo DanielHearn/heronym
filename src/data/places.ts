@@ -100,6 +100,22 @@ const STYLES: Record<string, PlaceStyle> = {
     ),
     realms: list('Kingdom of #, Duchy of #, County of #, Principality of #, The # Marches'),
   },
+  western: {
+    signAdjectives: list(
+      'Lucky, Rusty, Dusty, Sleeping, Thirsty, Lonesome, Painted, Broken, Gilded, Crooked, Wandering, Hanging',
+    ),
+    qualifiers: list('Old, New, Upper, Lower, Dry, High, Little, Big, Boom, Ghost'),
+    epithets: list('on the Mesa, by the Creek, at the Crossing, along the Trail, past the Ridge, at Sundown'),
+    realms: list('Territory of #, The # Republic, State of #, The # Frontier, # Mining District'),
+  },
+  pirate: {
+    signAdjectives: list(
+      'Drowned, Black, Crooked, Rum-Soaked, Salty, Sunken, Wicked, Lucky, Gilded, Leaning, Smoking, Weathered',
+    ),
+    qualifiers: list('Old, New, Port, Lower, Outer, Upper, Dead, Cursed, Hidden, Black'),
+    epithets: list('by the Reef, on the Shoals, beyond the Bay, at Low Tide, under the Cliffs, past Dead Man’s Cove'),
+    realms: list('The Free # Republic, Kingdom of #, Sea Lords of #, The # Coast, Brotherhood of #'),
+  },
 }
 
 const PLACES: Record<string, Record<string, PlaceBank>> = {
@@ -363,6 +379,74 @@ const PLACES: Record<string, Record<string, PlaceBank>> = {
       'nia, thrace, kea, lydia, mene, donia',
       'Basilica, Hippodrome, Palace, Bathhouse, Cistern, Monastery',
       'Eagle, Icon, Chariot, Peacock, Amphora, Emperor, Dolphin',
+    ),
+  },
+  western: {
+    yankee: bank(
+      'Hollis, Carver, Dunn, Tate, Briggs, Mercer, Sawyer, Calloway, Marlow, Ferris, Pruitt, Lusk',
+      'field, wood, ford, well, ridge, creek, gate',
+      'ville, port, burg, ton, borough, bluff',
+      '_Territory, _State, _Republic, _Frontier, _Valley',
+      'Saloon, Livery, Assay Office, Mercantile, General Store, Hotel, Jailhouse',
+      'Rifle, Star, Spur, Wagon, Lantern, Eagle, Badge',
+    ),
+    vaquero: bank(
+      'Alvarez, Cordova, Delgado, Fuentes, Herrera, Ibarra, Lucero, Montoya, Quintero, Salazar, Valdez, Zamora',
+      'vega, mesa, llano, arroyo, rancho, monte, sierra',
+      'villa, ciudad, real, puerto, fortaleza, pueblo',
+      '_Territorio, _Estado, _Llanos, _Sierra, _Valle',
+      'Cantina, Hacienda, Mission, Corral, Livery, Chapel, Stable',
+      'Spur, Horse, Lasso, Sun, Cactus, Bell, Rose',
+    ),
+    irish: bank(
+      'Brennan, Caffrey, Donnelly, Flanagan, Gallagher, Keogh, Lanigan, McCabe, Moriarty, Quinlan, Rafferty, Tully',
+      'mill, glen, brook, hill, ford, moor, dale',
+      'town, borough, bridge, field, port, ville',
+      '_Territory, _Shire, _Commonwealth, _Glen, _Plains',
+      'Tavern, Chapel, Mill, Forge, Boarding House, Brewery, Hall',
+      'Shamrock, Harp, Hound, Plough, Clover, Pipe, Bell',
+    ),
+    cornish: bank(
+      'Trelawny, Penhallow, Pascoe, Tregear, Carne, Angove, Rowse, Bolitho, Kitto, Penrose, Trewin, Vosper',
+      'tor, mine, shaft, stamp, moor, pool, carn',
+      'ton, borough, hall, wheal, pit, holm',
+      '_Mining District, _Territory, _Diggings, _Country, _Lode',
+      'Assay Hall, Stamp Mill, Boarding House, Chapel, Smithy, Company Store, Shaft House',
+      'Pick, Lamp, Ore, Candle, Hammer, Drill, Gold Pan',
+    ),
+  },
+  pirate: {
+    english: bank(
+      'Blackwood, Drake, Fairweather, Greaves, Hawkins, Kidd, Morgan, Penrose, Rackham, Teach, Vane, Wyatt',
+      'shore, water, gale, hook, keel, reef, tide',
+      'haven, port, bay, cove, mouth, harbour',
+      '_Isles, _Sea, _Coast, _Lands, _Reach',
+      'Tavern, Chandlery, Ropewalk, Rum House, Sailmaker, Customs House, Grog Shop',
+      'Anchor, Skull, Parrot, Compass, Rum Keg, Cutlass, Lantern',
+    ),
+    dutch: bank(
+      'Van Dorn, De Ruyter, Van Loon, Verhoeven, Bakker, Tromp, Mulder, Hooft, Visser, Kuiper, Zeeman, Brouwer',
+      'zee, water, vlied, strand, veld, molen, dijk',
+      'haven, dam, brug, wijk, poort, stad',
+      '_Republic, _Provinces, _Colonies, _Coast, _Lands',
+      'Warehouse, Brewery, Windmill, Shipyard, Trading Post, Chandlery, Guildhall',
+      'Herring, Windmill, Tulip, Lion, Anchor, Ship, Lantern',
+    ),
+    portuguese: bank(
+      'Almeida, Barbosa, Cabral, Dias, Esteves, Fonseca, Gama, Moreira, Pereira, Queiroz, Teixeira, Coutinho',
+      'mar, porto, vento, areia, ilha, costa, farol',
+      'porto, cidade, vila, baía, forte, cabo',
+      '_Ilhas, _Costa, _Reino, _Colónia, _Terras',
+      'Taberna, Alfândega, Armazém, Capela, Estaleiro, Feitoria, Mercado',
+      'Caravel, Sun, Cross, Pearl, Anchor, Lantern, Rooster',
+    ),
+    breton: bank(
+      'Kerbrat, Le Goff, Penhoat, Guillou, Le Bihan, Tanguy, Kerviel, Riou, Guegan, Kervella, Pennec, Morvan',
+      'ven, mor, lann, coat, trez, ros, vor, ker',
+      'lez, ker, porz, ploe, guen, lan',
+      '_Armor, _Bretagne, _Côte, _Pays, _Îles',
+      'Auberge, Chapelle, Saline, Chantier, Fish Market, Chandlery, Cellar',
+      'Cog, Gull, Lantern, Lighthouse, Herring, Crab, Wave',
     ),
   },
 }
