@@ -32,6 +32,9 @@ Bad: "Fixed localStorage write in the pin effect."
 - `src/App.less`: layout and styles for the page, drawers and menu buttons.
 - `src/components/`: one folder per component, each with its own `.less` file where it needs one.
 - `src/data/`: theme name data. Add a race or class by editing the `lineage` or `calling` entries here.
+- `src/data/places.ts`: place name data, keyed by the same theme and lineage keys. A race without an entry falls back to its surname data.
+- `src/entryKinds.ts`: what a name can belong to (character, building, town, city, country).
+- `api/index.js`: the AI worker. It is deployed separately from the site; deploy it first when a change needs both.
 - `src/components/UpdateChangelog/index.tsx`: see Changelog above.
 
 ## Checks

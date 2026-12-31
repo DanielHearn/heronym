@@ -9,6 +9,7 @@ import type { Theme } from './types'
 
 export const medieval: Theme = {
   label: 'Medieval',
+  icon: 'shield',
   lineageLabel: 'Culture',
   lineage: {
     anglo: {
