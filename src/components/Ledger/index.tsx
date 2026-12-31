@@ -1,10 +1,14 @@
 import PinIcon from '../PinIcon'
+import ChoiceIcon from '../ChoiceIcon'
+import { describeEntry, type EntryKind } from '../../entryKinds'
 import type { NameParts } from '../../generator'
 import './Ledger.less'
 
 export type LedgerItem = {
   id: string
   full: string
+  // Missing on entries saved before places existed, which are all characters
+  kind?: EntryKind
   lineageLabel: string
   callingLabel: string | null
   themeLabel?: string
@@ -54,13 +58,10 @@ export default function Ledger({
                   aria-label={`Load ${item.full} into the name display`}
                   title={`Load ${item.full}`}
                 >
+                  <ChoiceIcon name={item.kind ?? 'character'} />
                   <div>
                     <span className="lname-text">{item.full || '(empty)'}</span>
-                    <span className="ltag">
-                      {item.callingLabel
-                        ? `${item.lineageLabel}, ${item.callingLabel}`
-                        : item.lineageLabel}
-                    </span>
+                    <span className="ltag">{describeEntry(item)}</span>
                   </div>
 
                   <span className="load-hint" aria-hidden="true">

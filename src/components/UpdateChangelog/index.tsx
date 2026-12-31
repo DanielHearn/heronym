@@ -13,6 +13,10 @@ const releases = [
       'The complexity slider is labelled Low, Medium, and High instead of 1, 2, and 3.',
       'Fixed long names pushing the buttons down the page. They now shrink to fit.',
       'Locked name parts always show the race and class they came from.',
+      'Generate names for buildings, towns, cities, and countries from the new Place tab.',
+      'Write an AI description for any place, with the same tones as backstories.',
+      'Choose theme and gender with icon buttons, and switch name parts on and off with a tap.',
+      'History keeps your last 30 names instead of 8, with an icon showing what each one is.',
     ],
   },
   {
