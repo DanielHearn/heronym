@@ -1,4 +1,4 @@
-import type { CharacterHookData } from './components/CharacterHook'
+import type { CharacterHookData } from './components/CharacterStory'
 import type { FamilyTreeMember } from './components/FamilyTree'
 import { isPlaceKind, type EntryKind } from './entryKinds'
 
