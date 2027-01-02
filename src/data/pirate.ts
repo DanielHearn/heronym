@@ -88,6 +88,46 @@ export const pirate: Theme = {
         suffixes: ['ven', 'mor', 'lann', 'coat', 'trez', 'ros', 'gwen', 'vor', 'ker', 'lez'],
       },
     },
+    basque: {
+      label: 'Basque',
+      masculine: { codas: ['n', 'r', 'ko', 'kel', 'xo', 'rri'], codaChance: 0.65 },
+      feminine: { codas: ['ne', 'ra', 'rne', 'len', 'ri', 'ñe'], codaChance: 0.65 },
+      syll: {
+        onsets: ['b', 'j', 'l', 'x', 'tx', 'and', 'el', 'it', 'lor', 'mir', 'mik', 'jon', 'gar', 'goiz', 'ber', 'ned', 'ain', 'patx', 'don', 'zur'],
+        vowels: ['a', 'e', 'i', 'o', 'u', 'ai'],
+        codas: ['n', 'r', 'l', 'ne', 'ko', 'rra', 'ri', 'xe'],
+        min: 2,
+        max: 2,
+        codaChance: 0.5,
+      },
+      surname: {
+        prefixes: [
+          'Mendi', 'Etxe', 'Ibar', 'Iturri', 'Zubi', 'Haran', 'Larra', 'Basa', 'Sagar', 'Eliza',
+          'Arri', 'Urki', 'Bide', 'Lizar', 'Olabe', 'Zelai', 'Oihan', 'Gaztelu', 'Itsas', 'Hargin',
+        ],
+        suffixes: ['berri', 'zabal', 'garai', 'buru', 'gorri', 'koetxea', 'goien', 'beltz', 'tegi', 'di', 'zarra', 'gain'],
+      },
+    },
+    maghrebi: {
+      label: 'Maghrebi',
+      masculine: { codas: ['m', 'r', 'k', 'l', 'n', 'b'], codaChance: 0.75 },
+      feminine: { codas: ['na', 'la', 'ma', 'ya', 'ssa', 'nia'], codaChance: 0.65 },
+      syll: {
+        onsets: ['b', 'm', 'r', 's', 'y', 'j', 'l', 'driss', 'as', 'iss', 'dal', 'kam', 'khal', 'nad', 'zay', 'mal', 'mour', 'cher', 'sam'],
+        vowels: ['a', 'i', 'ou'],
+        codas: ['m', 'r', 'l', 'n', 'ne', 'ya', 'di'],
+        min: 2,
+        max: 2,
+        codaChance: 0.55,
+      },
+      surname: {
+        prefixes: [
+          'Nour', 'Tah', 'Zar', 'Mer', 'Kam', 'Fad', 'Jad', 'Lam', 'Raf', 'Bah',
+          'Dar', 'Sah', 'Ghar', 'Tam', 'Ouaz', 'Bel', 'Nas', 'Kar', 'Sab', 'Yak',
+        ],
+        suffixes: ['aoui', 'ani', 'ouni', 'iri', 'oudi', 'ouchi', 'idi', 'ili', 'ati', 'oumi'],
+      },
+    },
   },
   calling: {
     captain: {
@@ -123,6 +163,20 @@ export const pirate: Theme = {
       title: {
         prefixes: ['Sawbones', 'Bone', 'Salt', 'Lime', 'Rum', 'Stitch', 'Clove', 'Tooth', 'Cutthroat', 'Gallows'],
         suffixes: ['doctor', 'leech', 'mender', 'bonesetter', 'stitcher', 'physician', 'healer', 'chirurgeon'],
+      },
+    },
+    gunner: {
+      label: 'Gunner',
+      title: {
+        prefixes: ['Cannon', 'Broadside', 'Thunder', 'Fuse', 'Flint', 'Smoke', 'Ember', 'Mortar', 'Spark', 'Brimstone'],
+        suffixes: ['hand', 'fire', 'roar', 'lighter', 'layer', 'breaker', 'blaster', 'gunner'],
+      },
+    },
+    cook: {
+      label: 'Cook',
+      title: {
+        prefixes: ['Galley', 'Ladle', 'Kettle', 'Hardtack', 'Stew', 'Pepper', 'Skillet', 'Cauldron', 'Chowder', 'Gruel'],
+        suffixes: ['stirrer', 'boiler', 'burner', 'taster', 'server', 'scraper', 'spoiler', 'cook'],
       },
     },
   },
