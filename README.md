@@ -31,6 +31,18 @@ Deploy the worker before the site when a change touches both. Workers AI has a
 free daily allocation, which resets at midnight UTC. To try another model,
 change `MODEL` in `api/index.js`.
 
+### Abuse protection
+
+- Theme, race and class must be ones the site offers, names are limited to name
+  characters, and story text is stripped of control characters and capped
+  (`api/guard.js`).
+- Portrait prompts are built by the worker, with no typed text.
+- Each IP address gets 15 requests a minute (3 for portraits), then 100 text
+  generations and 5 portraits a day. All visitors share 60 portraits a day.
+  Daily limits are in `api/quota.js`.
+- The allowed-origin check only stops other websites. A script can fake it, so
+  the limits above are the real protection.
+
 ## Changelog
 
 Release history is available in [CHANGELOG.md](CHANGELOG.md). The in-app

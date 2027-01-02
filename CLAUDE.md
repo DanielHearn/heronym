@@ -36,6 +36,8 @@ Bad: "Fixed localStorage write in the pin effect."
 - `src/entryKinds.ts`: what a name can belong to (character, building, town, city, country).
 - `src/ai.ts`: requests to the AI worker, the tones, and the per-minute limit.
 - `api/index.js`: the AI worker. It runs a Cloudflare Workers AI model through the `AI` binding. It is deployed separately from the site; deploy it first when a change needs both.
+- `api/guard.js`: checks on everything sent to the worker. `api/quota.js`: daily limits.
+- `src/portrait.ts`: resizes portraits to 512px and keeps them in IndexedDB.
 - `src/components/UpdateChangelog/index.tsx`: see Changelog above.
 
 ## Checks

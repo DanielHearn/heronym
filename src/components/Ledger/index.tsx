@@ -1,3 +1,4 @@
+import type { Gender } from '../../data'
 import PinIcon from '../PinIcon'
 import ChoiceIcon from '../ChoiceIcon'
 import { describeEntry, type EntryKind } from '../../entryKinds'
@@ -13,6 +14,8 @@ export type LedgerItem = {
   callingLabel: string | null
   themeLabel?: string
   parts?: NameParts
+  // The setting a character was generated with, used for portraits
+  gender?: Gender
 }
 
 type LedgerProps = {
