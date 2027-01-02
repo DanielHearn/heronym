@@ -3,6 +3,14 @@ import './UpdateChangelog.less'
 
 const releases = [
   {
+    date: 'January 2, 2027',
+    heading: 'New pirate crew',
+    changes: [
+      'Added Basque and Maghrebi origins to the Pirate theme, with matching place names.',
+      'Added Gunner and Cook roles to the Pirate theme, each with its own titles.',
+    ],
+  },
+  {
     date: 'January 1, 2027',
     heading: 'Backstory meets hook',
     changes: [

@@ -448,6 +448,22 @@ const PLACES: Record<string, Record<string, PlaceBank>> = {
       'Auberge, Chapelle, Saline, Chantier, Fish Market, Chandlery, Cellar',
       'Cog, Gull, Lantern, Lighthouse, Herring, Crab, Wave',
     ),
+    basque: bank(
+      'Mendi, Itsas, Haran, Ibar, Larra, Arri, Zubi, Hondar, Aritz, Sagar, Izar, Urki, Lizar, Elor',
+      'berri, zabal, gorri, buru, alde, ondo, garai, tegi',
+      'portu, hiri, gain, kai, arte, nagusi',
+      'lurra, herria, mendia, aldea, _Kosta',
+      'Cider House, Whaling Station, Boathouse, Chandlery, Smithy, Lighthouse, Fish Market',
+      'Whale, Harpoon, Oak, Cider Barrel, Ram, Cod, Lantern',
+    ),
+    maghrebi: bank(
+      'Marsa, Ras, Ain, Bir, Borj, Ksar, Oued, Jebel, Dar, Bab, Tizi, Souk, Jorf, Riad',
+      '_Zitoun, _Nakhla, _Rimal, _Yasmin, _Louz, _Hout, _Sghir',
+      '_Kebir, _Bahri, _Jedid, _Nour, _Fanar, _Dhahab',
+      'iya, ania, oura, ouane, _Sahel',
+      'Fondouk, Souk, Shipyard, Coffeehouse, Bathhouse, Lighthouse, Spice Market',
+      'Dolphin, Crescent, Falcon, Pomegranate, Xebec, Date Palm, Lantern',
+    ),
   },
 }
 
