@@ -24,6 +24,23 @@ namespace_id = "1001"
   limit = 15
   period = 60
 
+[[ratelimits]]
+name = "IMAGE_RATE_LIMITER"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# Daily limits (api/quota.js). SQLite-backed, so it works on the free plan.
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]
+
 [observability]
 enabled = true
 head_sampling_rate = 1

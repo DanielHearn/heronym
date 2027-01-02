@@ -19,6 +19,7 @@ import IconChoice from './components/IconChoice'
 import ToggleGroup from './components/ToggleGroup'
 import ComplexityControl from './components/ComplexityControl'
 import CharacterStory, { type CharacterStoryData } from './components/CharacterStory'
+import Portrait from './components/Portrait'
 import PlaceDescription from './components/PlaceDescription'
 import FamilyTree, { type FamilyTreeMember } from './components/FamilyTree'
 import Ledger, { type LedgerItem } from './components/Ledger'
@@ -256,7 +257,7 @@ export default function App() {
         gender,
       )
     }
-    showGenerated({ ...generated, kind: 'character' })
+    showGenerated({ ...generated, kind: 'character', gender })
   }
 
   function isPinned(id: string) {
@@ -710,6 +711,15 @@ export default function App() {
 
           {current && current.full && !isPlaceKind(current.kind) && (
             <>
+              <Portrait
+                key={`portrait-${current.id}`}
+                name={current.full}
+                lineageLabel={current.lineageLabel}
+                callingLabel={current.callingLabel}
+                themeLabel={current.themeLabel ?? themeData.label}
+                gender={current.gender ?? 'any'}
+                tone={tone}
+              />
               <CharacterStory
                 key={`character-story-${current.id}`}
                 name={current.full}

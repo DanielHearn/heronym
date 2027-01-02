@@ -1,0 +1,42 @@
+@import '../../styles/section.less';
+
+.portrait-panel {
+  .section-panel();
+}
+
+.portrait-heading {
+  .section-heading();
+}
+
+.portrait-content {
+  .section-content();
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  img {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border: 1px solid #6c542d;
+  }
+}
+
+.portrait-button {
+  .section-button();
+}
+
+.portrait-button-small {
+  .section-button-small();
+  text-decoration: none;
+}
+
+.portrait-hint {
+  .section-hint();
+}
+
+.portrait-error {
+  .section-error();
+}

@@ -8,6 +8,8 @@ const releases = [
     changes: [
       'Added Basque and Maghrebi origins to the Pirate theme, with matching place names.',
       'Added Gunner and Cook roles to the Pirate theme, each with its own titles.',
+      'Generate a portrait for any character and download it. Each visitor gets five a day.',
+      'AI writing now has a daily limit per visitor, so everyone gets a share.',
     ],
   },
   {

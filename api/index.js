@@ -1,17 +1,24 @@
 import { Router } from 'itty-router'
+import { cleanName, cleanText, knownLabels, readPayload } from './guard.js'
+import { visitorId } from './quota.js'
+
+export { Quota } from './quota.js'
 
 // Env shape (set in wrangler.toml, not in code):
 //   AI              - Workers AI binding. Uses the Cloudflare account the
 //                     worker is deployed to, so there is no API key.
 //   ALLOWED_ORIGIN  - comma-separated allowed origins, e.g.
 //                     "https://username.github.io,http://localhost:5173"
-//   RATE_LIMITER    - rate limit binding from wrangler.toml
+//   RATE_LIMITER    - per-minute limit on all requests
+//   IMAGE_RATE_LIMITER - stricter per-minute limit on portraits
+//   QUOTA           - Durable Object holding the daily limits (quota.js)
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
 
-// Keeps request bodies small and strips newlines, so this endpoint can't be
-// used to smuggle an arbitrary long prompt through to the model.
-const MAX_FIELD_LENGTH = 80
+const IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell'
+// The portrait prompt is built from these and the site's own labels, never
+// from anything a visitor can type.
+const GENDERS = { masculine: 'male', feminine: 'female', neutral: 'androgynous', any: '' }
 
 // Tone keys are whitelisted: the client picks a key, never free text, so
 // nothing user-supplied reaches the prompt as an instruction.
@@ -25,7 +32,7 @@ const TONES = {
 // 'character' writes the backstory and hook together. 'backstory' and
 // 'character-hook' are what older copies of the site send; keep them until no
 // one can still have one open.
-const REQUEST_TYPES = ['character', 'backstory', 'character-hook', 'description']
+const REQUEST_TYPES = ['character', 'backstory', 'character-hook', 'description', 'portrait']
 // What a 'description' request can describe. Whitelisted like the tones. Items
 // and weapons are ready here ahead of the app offering them.
 const DESCRIPTION_KINDS = {
@@ -67,14 +74,6 @@ function json(body, status, headers = {}) {
     status,
     headers: { 'Content-Type': 'application/json', ...headers },
   })
-}
-
-function clean(value) {
-  if (typeof value !== 'string') return ''
-  return value
-    .slice(0, MAX_FIELD_LENGTH)
-    .replace(/[\r\n]+/g, ' ')
-    .trim()
 }
 
 // Workers AI reports errors as "<code>: <message>". See
@@ -132,6 +131,41 @@ async function runModel(env, { system, prompt, maxTokens, sections }) {
   }
 }
 
+// Returns an error response if today's limit is reached
+async function overQuota(env, ip, kind, headers) {
+  let reached
+  try {
+    const quota = env.QUOTA.get(env.QUOTA.idFromName('daily'))
+    reached = await quota.take(await visitorId(ip), kind)
+  } catch (error) {
+    // Refused rather than let through uncounted
+    console.error('Quota check failed', { message: String(error?.message ?? error) })
+    return json({ error: 'The AI service is busy right now. Please try again shortly.' }, 503, headers)
+  }
+  if (!reached) return null
+  const what = kind === 'portrait' ? 'portraits' : 'AI generations'
+  const error =
+    reached === 'visitor'
+      ? `You've used today's ${what}. They reset at midnight UTC.`
+      : `Today's ${what} have all been used. They reset at midnight UTC.`
+  return json({ error }, 429, headers)
+}
+
+async function portrait(env, { themeLabel, lineageLabel, callingLabel }, gender, tone, headers) {
+  const subject = [gender, lineageLabel, callingLabel].filter(Boolean).join(' ')
+  const prompt = `Painted head-and-shoulders character portrait of an adult ${subject} in a ${themeLabel.toLowerCase()} setting, fully clothed, facing the viewer, plain dark background, no text.${tone ? ` The mood is ${tone}.` : ''}`
+  try {
+    const result = await env.AI.run(IMAGE_MODEL, { prompt, steps: 4 })
+    if (result?.image) return json({ image: result.image }, 200, headers)
+    console.error('Workers AI returned no image')
+    return json({ error: 'empty response from model' }, 502, headers)
+  } catch (error) {
+    console.error('Workers AI error', { message: String(error?.message ?? error) })
+    const failure = aiFailure(error)
+    return json({ error: failure.error }, failure.status, headers)
+  }
+}
+
 // Returns null unless every section is present. Takes the outermost braces, as
 // models sometimes wrap JSON in a code fence or a sentence.
 function parseSections(text, sections) {
@@ -182,19 +216,35 @@ router.post('/', async (request, env) => {
     return json({ error: 'rate limit exceeded, try again shortly' }, 429, corsHeaders(origin))
   }
 
-  let payload
-  try {
-    payload = await request.json()
-  } catch {
-    return json({ error: 'invalid JSON body' }, 400, corsHeaders(origin))
-  }
-  const name = clean(payload.name)
-  const lineageLabel = clean(payload.lineageLabel)
-  const callingLabel = payload.callingLabel ? clean(payload.callingLabel) : null
-  const themeLabel = clean(payload.themeLabel)
+  const headers = corsHeaders(origin)
+  const { payload, status, error: badRequest } = await readPayload(request)
+  if (badRequest) return json({ error: badRequest }, status, headers)
   if (payload.type !== undefined && !REQUEST_TYPES.includes(payload.type)) {
-    return json({ error: 'unsupported generation type' }, 400, corsHeaders(origin))
+    return json({ error: 'unsupported generation type' }, 400, headers)
   }
+  const labels = knownLabels(payload)
+  if (!labels) {
+    return json({ error: 'unknown theme, race or class' }, 400, headers)
+  }
+  const { themeLabel, lineageLabel, callingLabel } = labels
+  const tone =
+    typeof payload.tone === 'string' && Object.hasOwn(TONES, payload.tone)
+      ? TONES[payload.tone]
+      : null
+
+  if (payload.type === 'portrait') {
+    const image = await env.IMAGE_RATE_LIMITER.limit({ key: clientIp })
+    if (!image.success) {
+      return json({ error: 'Too many portraits at once. Try again in a minute.' }, 429, headers)
+    }
+    const gender = Object.hasOwn(GENDERS, payload.gender) ? GENDERS[payload.gender] : ''
+    return (
+      (await overQuota(env, clientIp, 'portrait', headers)) ??
+      portrait(env, labels, gender, tone, headers)
+    )
+  }
+
+  const name = cleanName(payload.name)
   const described =
     payload.type === 'description' &&
     typeof payload.kind === 'string' &&
@@ -211,10 +261,6 @@ router.post('/', async (request, env) => {
   if (sections && payload.section !== undefined && !sections.includes(payload.section)) {
     return json({ error: 'unsupported character section' }, 400, corsHeaders(origin))
   }
-  const tone =
-    typeof payload.tone === 'string' && Object.hasOwn(TONES, payload.tone)
-      ? TONES[payload.tone]
-      : null
   const section = sections && payload.section ? payload.section : null
   // What the character already has, so a rewritten section fits the rest
   const context =
@@ -222,24 +268,16 @@ router.post('/', async (request, env) => {
       ? Object.fromEntries(
           sections
             .filter((field) => typeof payload.context[field] === 'string')
-            .map((field) => [
-              field,
-              payload.context[field]
-                .slice(0, MAX_SECTION_LENGTH)
-                .replace(/[\r\n]+/g, ' ')
-                .trim(),
-            ])
+            .map((field) => [field, cleanText(payload.context[field], MAX_SECTION_LENGTH)])
             .filter(([, value]) => value),
         )
       : {}
 
-  if (!name || !lineageLabel || !themeLabel) {
-    return json(
-      { error: 'name, lineageLabel and themeLabel are required' },
-      400,
-      corsHeaders(origin),
-    )
+  if (!name) {
+    return json({ error: 'a valid name is required' }, 400, headers)
   }
+  const limited = await overQuota(env, clientIp, 'text', headers)
+  if (limited) return limited
 
   const who = callingLabel ? `${lineageLabel} ${callingLabel}` : lineageLabel
   const setting = `a ${who} in a ${themeLabel.toLowerCase()} setting`
