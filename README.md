@@ -14,6 +14,23 @@ npm run dev
 This starts a local dev server (usually `http://localhost:5173`) with hot
 reload.
 
+## AI worker
+
+Backstories, hooks, and place descriptions come from a Cloudflare Worker in
+`api/`, which runs a [Workers AI](https://developers.cloudflare.com/workers-ai/)
+model on the account it is deployed to. There is no API key to set.
+
+```bash
+cd api
+npm install
+npx wrangler login
+npx wrangler deploy
+```
+
+Deploy the worker before the site when a change touches both. Workers AI has a
+free daily allocation, which resets at midnight UTC. To try another model,
+change `MODEL` in `api/index.js`.
+
 ## Changelog
 
 Release history is available in [CHANGELOG.md](CHANGELOG.md). The in-app

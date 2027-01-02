@@ -18,11 +18,12 @@ import FieldSelect from './components/FieldSelect'
 import IconChoice from './components/IconChoice'
 import ToggleGroup from './components/ToggleGroup'
 import ComplexityControl from './components/ComplexityControl'
-import Backstory, { type BackstoryTone } from './components/Backstory'
-import CharacterHook, { type CharacterHookData } from './components/CharacterHook'
+import CharacterStory, { type CharacterStoryData } from './components/CharacterStory'
+import PlaceDescription from './components/PlaceDescription'
 import FamilyTree, { type FamilyTreeMember } from './components/FamilyTree'
 import Ledger, { type LedgerItem } from './components/Ledger'
 import UpdateChangelog from './components/UpdateChangelog'
+import type { Tone } from './ai'
 import { loadCharacterDetails, saveCharacterDetails } from './characterStorage'
 import './App.less'
 
@@ -108,15 +109,14 @@ export default function App() {
   const skipNextGenerate = useRef(false)
   const [current, setCurrent] = useState<NameEntry | null>(null)
   const [exportTree, setExportTree] = useState<{ id: string; members: FamilyTreeMember[] } | null>(null)
-  const [exportBackstory, setExportBackstory] = useState<{ id: string; text: string } | null>(null)
+  const [exportStory, setExportStory] = useState<{
+    id: string
+    story: CharacterStoryData
+  } | null>(null)
   const [exportDescription, setExportDescription] = useState<{ id: string; text: string } | null>(
     null,
   )
-  const [exportCharacterHook, setExportCharacterHook] = useState<{
-    id: string
-    hook: CharacterHookData
-  } | null>(null)
-  const [backstoryTone, setBackstoryTone] = useState<BackstoryTone>('neutral')
+  const [tone, setTone] = useState<Tone>('neutral')
   const [history, setHistory] = useState<NameEntry[]>(() => {
     try {
       const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY)
@@ -325,6 +325,8 @@ export default function App() {
             parentIds,
           }))
         : undefined
+    const { backstory = '', ...characterHook } =
+      exportStory?.id === current.id ? exportStory.story : {}
     const exportData = {
       name: current.full,
       type: current.kind ?? 'character',
@@ -333,15 +335,11 @@ export default function App() {
       calling: current.callingLabel,
       parts: current.parts,
       ...(tree ? { familyTree: tree } : {}),
-      ...(exportBackstory?.id === current.id && exportBackstory.text
-        ? { backstory: exportBackstory.text }
-        : {}),
+      ...(backstory ? { backstory } : {}),
       ...(exportDescription?.id === current.id && exportDescription.text
         ? { description: exportDescription.text }
         : {}),
-      ...(exportCharacterHook?.id === current.id
-        ? { characterHook: exportCharacterHook.hook }
-        : {}),
+      ...(Object.values(characterHook).some(Boolean) ? { characterHook } : {}),
     }
     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
       type: 'application/json',
@@ -368,10 +366,15 @@ export default function App() {
     },
     [current?.full],
   )
-  const updateExportBackstory = useCallback(
-    (id: string, text: string | null) => {
-      setExportBackstory(text ? { id, text } : null)
-      if (text && current?.full) saveCharacterDetails(current.full, { backstory: text })
+  // Backstory and hook are saved and exported as separate fields, so names saved
+  // and files exported before they were written together keep the same shape.
+  const updateExportStory = useCallback(
+    (id: string, story: CharacterStoryData | null) => {
+      setExportStory(story ? { id, story } : null)
+      if (story && current?.full) {
+        const { backstory, ...characterHook } = story
+        saveCharacterDetails(current.full, { backstory, characterHook })
+      }
     },
     [current?.full],
   )
@@ -383,13 +386,6 @@ export default function App() {
       }
     },
     [current],
-  )
-  const updateExportCharacterHook = useCallback(
-    (id: string, hook: CharacterHookData | null) => {
-      setExportCharacterHook(hook ? { id, hook } : null)
-      if (hook && current?.full) saveCharacterDetails(current.full, { characterHook: hook })
-    },
-    [current?.full],
   )
 
   const kicker = useMemo(() => {
@@ -698,45 +694,34 @@ export default function App() {
           </button>
 
           {current && current.full && isPlaceKind(current.kind) && (
-            <Backstory
+            <PlaceDescription
               key={`description-${current.id}`}
               kind={current.kind}
               name={current.full}
               lineageLabel={current.lineageLabel}
-              callingLabel={null}
               themeLabel={current.themeLabel ?? themeData.label}
               sourceId={current.id}
-              tone={backstoryTone}
+              tone={tone}
               initialText={characterDetails.description}
-              onToneChange={setBackstoryTone}
+              onToneChange={setTone}
               onTextChange={updateExportDescription}
             />
           )}
 
           {current && current.full && !isPlaceKind(current.kind) && (
             <>
-              <Backstory
-                key={`backstory-${current.id}`}
+              <CharacterStory
+                key={`character-story-${current.id}`}
                 name={current.full}
                 lineageLabel={current.lineageLabel}
                 callingLabel={current.callingLabel}
                 themeLabel={current.themeLabel ?? themeData.label}
                 sourceId={current.id}
-                tone={backstoryTone}
-                initialText={characterDetails.backstory}
-                onToneChange={setBackstoryTone}
-                onTextChange={updateExportBackstory}
-              />
-              <CharacterHook
-                key={`character-hook-${current.id}`}
-                name={current.full}
-                lineageLabel={current.lineageLabel}
-                callingLabel={current.callingLabel}
-                themeLabel={current.themeLabel ?? themeData.label}
-                sourceId={current.id}
-                tone={backstoryTone}
+                tone={tone}
+                initialBackstory={characterDetails.backstory}
                 initialHook={characterDetails.characterHook}
-                onHookChange={updateExportCharacterHook}
+                onToneChange={setTone}
+                onStoryChange={updateExportStory}
               />
               <FamilyTree
                 key={`family-tree-${current.id}`}

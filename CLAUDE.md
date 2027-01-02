@@ -34,7 +34,8 @@ Bad: "Fixed localStorage write in the pin effect."
 - `src/data/`: theme name data. Add a race or class by editing the `lineage` or `calling` entries here.
 - `src/data/places.ts`: place name data, keyed by the same theme and lineage keys. A race without an entry falls back to its surname data.
 - `src/entryKinds.ts`: what a name can belong to (character, building, town, city, country).
-- `api/index.js`: the AI worker. It is deployed separately from the site; deploy it first when a change needs both.
+- `src/ai.ts`: requests to the AI worker, the tones, and the per-minute limit.
+- `api/index.js`: the AI worker. It runs a Cloudflare Workers AI model through the `AI` binding. It is deployed separately from the site; deploy it first when a change needs both.
 - `src/components/UpdateChangelog/index.tsx`: see Changelog above.
 
 ## Checks
@@ -45,4 +46,4 @@ Before finishing a change, run:
 npm run build
 ```
 
-`npx tsc --noEmit` reports errors that were already there, in `src/generator.ts`, `src/components/Backstory/index.tsx` and `src/components/UpdateChangelog/index.tsx` (the `version` property). Check that your changes add no new errors, and don't treat the existing ones as yours.
+`npx tsc --noEmit` reports errors that were already there, in `src/generator.ts` and `src/components/UpdateChangelog/index.tsx` (the `version` property). Check that your changes add no new errors, and don't treat the existing ones as yours.

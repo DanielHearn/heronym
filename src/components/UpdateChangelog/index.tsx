@@ -3,6 +3,16 @@ import './UpdateChangelog.less'
 
 const releases = [
   {
+    date: 'January 1, 2027',
+    heading: 'Backstory meets hook',
+    changes: [
+      'Backstory and character hook are now one section, written together so the details agree.',
+      'Edit a backstory by typing, and regenerate it without changing the hook, motivation, flaw, or secret.',
+      'A message now says when the day\'s free AI generations are used up, and when they reset.',
+      'Fixed place descriptions disappearing when you reach the per-minute limit.',
+    ],
+  },
+  {
     date: 'December 31, 2026',
     heading: 'Cleaner look',
     changes: [
